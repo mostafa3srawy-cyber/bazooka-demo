@@ -217,15 +217,15 @@ nav.dark .mark{background:#111}
 nav.dark .mark img{filter:none}
 #stamp img.lock{width:min(74vw,520px);height:auto;display:block}
 
-#foot{background:#111;color:#FFFCF0;padding:calc(46 * var(--w)) calc(24 * var(--w)) calc(40 * var(--w))}
+#foot{background:#111;color:#FFFCF0;padding:calc(46 * var(--w)) calc(24 * var(--w)) calc(40 * var(--w) + 84px)}
 #foot .fwrap{display:flex;gap:calc(28 * var(--w));align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:1440px;margin:0 auto}
-#foot .fbrand{background:#FFEA0B;border-radius:calc(18 * var(--w));padding:calc(14 * var(--w)) calc(18 * var(--w));display:flex;align-items:center}
+#foot .fbrand{background:#000;border-radius:calc(18 * var(--w));padding:calc(14 * var(--w)) calc(18 * var(--w));display:flex;align-items:center}
 #foot .fbrand img{height:calc(58 * var(--w));width:auto;display:block}
 #foot .fmeta{font:400 calc(12.5 * var(--w))/1.7 "IBM Plex Sans Arabic",sans-serif;color:#e9e6d8;max-width:calc(760 * var(--w))}
 #foot .fline b{color:#FFEA0B;font-weight:700}
 #foot .fwait{color:#bdb9a8}
 @media (max-width:819px){
- #foot{padding:34px 20px 30px}
+ #foot{padding:34px 20px calc(30px + 96px)}
  #foot .fwrap{gap:18px;flex-direction:column;align-items:flex-start}
  #foot .fbrand img{height:46px}
  #foot .fmeta{font-size:12px;max-width:none}
@@ -290,7 +290,7 @@ nav.dark .mark img{filter:none}
  </div>
  <div class="storm" id="storm"></div>
 </div>
-<script type="module" src="app.js?v=212"></script>
+<script type="module" src="app.js?v=213"></script>
 
 <footer id="foot">
  <div class="fwrap">
