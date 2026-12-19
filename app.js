@@ -16,7 +16,9 @@ const FL = [
 const SHOP = {
   // ← رقم واتساب الطلبات: بالصيغة الدولية بدون + (مثال 201012345678). اتركه فاضي ورسالة الطلب هتفتح واتساب على اختيار المحادثة.
   whatsapp: "",
-  hotline: "16455"
+  hotline: "16455",
+  // ← المنيو: false = بيظهر كزرار والزائر بيفتحه. true = المنيو بيفتح لوحده أول ما الصفحة تحمّل.
+  menuAutoOpen: false
 };
 /* الفروع الرسمية من bazookaegy.com/ar/our_branches (٦٥ فرع) */
 const BRANCHES = [
@@ -443,7 +445,7 @@ const cardsEl = $("#cards");
 const SPLIT = ["بازوكا<br>٩ قطع", "فلاش<br>السعادة", "جولدن<br>سنايبر", "كومبو<br>دبل", "دويتو<br>٦ قطع"];
 const cardState = FL.map(() => ({ tx: 0, ty: 0, poke: -1e9 }));
 const cards = FL.map((f, i) => {
-  const c = document.createElement("div"); c.className = "card" + (i === shownFl ? " live" : ""); c.style.background = f.col;
+  const c = document.createElement("div"); c.className = "card" + (i === shownFl ? " live" : "");
   c.innerHTML = `<div class="nm disp">${SPLIT[i]}</div><div class="prc">${f.pr} ج.م</div><i class="pk"></i><button class="add" aria-label="ضيف ${f.name} للسلة"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>`;
   const pk = $(".pk", c); spr(pk, f.box, 4);
   c.addEventListener("pointermove", (e) => {
@@ -726,7 +728,7 @@ body.bagopen #bagp{transform:translateY(0)}
 .bagq b{font:700 14px/1 "IBM Plex Sans Arabic",sans-serif;min-width:14px;text-align:center}
 .bagrm{border:0;background:transparent;color:#8a8a8a;font-size:12px;cursor:pointer;text-decoration:underline;padding:0 2px}
 .card .prc{position:absolute;left:0;right:0;top:calc(92 * var(--w));text-align:center;
- font:700 calc(15 * var(--w))/1 "IBM Plex Sans Arabic",sans-serif;color:#111;opacity:.8;pointer-events:none}
+ font:700 calc(15 * var(--w))/1 "IBM Plex Sans Arabic",sans-serif;color:#FFEA0B;opacity:.95;pointer-events:none}
 @media (max-width:819px){.card .prc{top:84px;font-size:13px}}
 .bagpr{display:block;font:500 12px/1.3 "IBM Plex Sans Arabic",sans-serif;color:#6b6b6b;margin-top:3px}
 .bagtot{display:flex;justify-content:space-between;align-items:baseline;font:700 16px/1.2 "IBM Plex Sans Arabic",sans-serif;color:#111}
@@ -949,16 +951,26 @@ if (mnChips && mnBody && window.MENU) {
   const chips = window.MENU.map((sec, si) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "mnchip" + (si === 0 ? " on" : "");
     b.textContent = sec.t;
-    b.onclick = () => { setChip(si); scrollTo(0, secEls[si].getBoundingClientRect().top + scrollY - 92); };
+    b.onclick = () => { setChip(si); scrollTo({ top: secEls[si].getBoundingClientRect().top + scrollY - 110, behavior: "smooth" }); };
     mnChips.appendChild(b); return b;
   });
   let chipOn = 0;
   function setChip(i) { if (i === chipOn) return; chipOn = i; chips.forEach((c, j) => c.classList.toggle("on", j === i)); chips[i].scrollIntoView({ block: "nearest", inline: "center" }); }
   addEventListener("scroll", () => {
+    if (!document.body.classList.contains("mnopen")) return;
     let a = 0;
-    secEls.forEach((el, i) => { if (el.getBoundingClientRect().top <= 160) a = i; });
+    secEls.forEach((el, i) => { if (el.getBoundingClientRect().top <= 150) a = i; });
     setChip(a);
   }, { passive: true });
+  const mnSheet = document.getElementById("mnSheet"), mnOpenBtn = document.getElementById("mnOpen");
+  function menuOpen(on) {
+    document.body.classList.toggle("mnopen", on);
+    if (mnSheet) mnSheet.setAttribute("aria-hidden", on ? "false" : "true");
+    if (mnOpenBtn) { const sp = mnOpenBtn.querySelector("span"), b = mnOpenBtn.querySelector("b"); if (sp) sp.textContent = on ? "اقفل المنيو" : "افتح المنيو الكامل"; if (b) b.textContent = on ? "١٢٨ صنف · ٩ أقسام" : "١٢٨ صنف · ٩ أقسام"; }
+    if (on) setTimeout(() => { const y = mnSheet.getBoundingClientRect().top + scrollY - 64; scrollTo({ top: y, behavior: "smooth" }); }, 60);
+  }
+  if (mnOpenBtn) mnOpenBtn.onclick = () => menuOpen(!document.body.classList.contains("mnopen"));
+  if (SHOP.menuAutoOpen) setTimeout(() => menuOpen(true), 1200);
 }
 
 /* ---------- branches block ---------- */
