@@ -1,0 +1,719 @@
+/* Stride — plant protein bars. One travelling 3D bar (three.js 0.160, vendored for the CSP). */
+import * as THREE from "./three.module.min.js";
+import { RoomEnvironment } from "./RoomEnvironment.js";
+
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const SHEET = "a/hf_20261116_132032_30242d8c-5062-4d60-8a3d-238f0a2ff788.webp";
+const SW = 2688, SH = 1520;
+const FL = [
+  { name: "وجبة بازوكا ٩قطع", bzk: 29, pr: 719, box: [98, 145, 403, 849], col: "#FFEA0B", bit: 1, ing: "٩ قطع فرايد تشيكن من غير أجنحة، بطاطس عائلية، ٤ كول سلو وسط، لتر مشروب، ٤ خبز." },
+  { name: "بوكس فلاش السعادة", bzk: 225, pr: 280, box: [620, 145, 402, 849], col: "#F49F10", bit: 0, ing: "٢ ساندوتش سنجل تشيكن أو برجر، ٢ فرايز. يكفي فردين." },
+  { name: "بازوكا جولدن سنايبر بوكس", bzk: 39, pr: 265, box: [1137, 145, 402, 849], col: "#EAD70C", bit: 2, ing: "٣ قطع فرايد تشيكن من غير أجنحة، باكيت فرايز، كول سلو وسط، مشروب، خبز." },
+  { name: "كومبو دبل", bzk: 128, pr: 250, box: [1661, 145, 402, 849], col: "#FDDC0A", bit: 3, ing: "ساندوتش دبل تشيكن أو بيف، فرايز وسط، مشروب." },
+  { name: "دويتو ٢ (٦ قطع)", bzk: 136, pr: 340, box: [2184, 145, 403, 849], col: "#FAC600", bit: 4, ing: "٦ قطع دجاج، ٢ خبز، ٢ كول سلو." },
+];
+const REALIMG = ["img/c1.webp?v=211","img/c2.webp?v=211","img/c3.webp?v=211","img/c4.webp?v=211","img/c5.webp?v=211"];
+const BITS = [[650, 1090, 340, 305], [110, 1125, 280, 255], [1175, 1110, 320, 285], [1680, 1085, 380, 305], [2280, 1095, 250, 295]];
+const BH = (849 + 8) / (403 + 8);
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const eio = (t) => (t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
+const bez = (x1, y1, x2, y2) => (x) => {
+  if (x <= 0) return 0; if (x >= 1) return 1;
+  const c = (a, b, t) => 3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
+  let lo = 0, hi = 1, t = x; for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; if (c(x1, x2, t) < x) lo = t; else hi = t; }
+  return c(y1, y2, t);
+};
+const glide = bez(.25, .75, .2, 1), entry = bez(.16, 1, .3, 1);
+const mod = (n, m) => ((n % m) + m) % m;
+
+/* ---------- CSS sprite crops ---------- */
+const REAL = {
+  "98,145,403,849": "img/c1.webp?v=211",
+  "620,145,402,849": "img/c2.webp?v=211",
+  "1137,145,402,849": "img/c3.webp?v=211",
+  "1661,145,402,849": "img/c4.webp?v=211",
+  "2184,145,403,849": "img/c5.webp?v=211"
+};
+function spr(el, [x, y, w, h], pad = 0) {
+  const real = REAL[[x, y, w, h].join(",")];
+  if (real) {
+    el.classList.add("spr");
+    el.style.backgroundImage = `url(${real})`;
+    el.style.backgroundSize = "contain";
+    el.style.backgroundPosition = "50% 50%";
+    el.style.backgroundRepeat = "no-repeat";
+    return;
+  }
+  x -= pad; y -= pad; w += 2 * pad; h += 2 * pad;
+  el.classList.add("spr");
+  el.style.backgroundSize = `${(SW / w) * 100}% ${(SH / h) * 100}%`;
+  el.style.backgroundPosition = `${(x / (SW - w)) * 100}% ${(y / (SH - h)) * 100}%`;
+}
+
+/* ---------- three.js setup ---------- */
+const canvas = $("#gl");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.setClearColor(0, 0);
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+scene.add(new THREE.AmbientLight(0xffffff, .55));
+const key = new THREE.DirectionalLight(0xffffff, 1.1); key.position.set(-.6, .9, 1.4); scene.add(key);
+const camera = new THREE.PerspectiveCamera(30, 1, 10, 1000);
+let VW = innerWidth, VH = innerHeight, phone = VW < 820;
+function resize() {
+  VW = innerWidth; VH = innerHeight; phone = VW < 820;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.75 : 2));
+  renderer.setSize(VW, VH, false);
+  canvas.style.height = VH + "px";
+  const D = clamp(1500 * Math.min(VW / 1440, VH / 900), 1000, 2200);
+  camera.position.set(0, 0, D); camera.fov = 2 * Math.atan(VH / 2 / D) * 180 / Math.PI;
+  camera.aspect = VW / VH; camera.near = 10; camera.far = 4 * D; camera.updateProjectionMatrix();
+  const k = phone ? Math.min(VW / 390, VH / 780) : Math.min(VW / 1440, VH / 900);
+  $("#inBack").style.setProperty("--k", k); $("#inFrontFrame").style.setProperty("--k", k);
+  fitTitle(); layoutBits();
+}
+
+/* pillow wrapper geometry, shared by every bar */
+function pillow(back) {
+  const g = new THREE.PlaneGeometry(1, BH, 30, 64), p = g.attributes.position, uv = g.attributes.uv, CR = .062;
+  for (let i = 0; i < p.count; i++) {
+    const u = uv.getX(i), v = uv.getY(i), ex = Math.abs(2 * u - 1), ev = Math.min(v, 1 - v);
+    let z;
+    if (ev < CR) z = .006 + .006 * Math.abs(Math.sin(u * Math.PI * 34));
+    else {
+      const across = Math.pow(Math.max(0, 1 - Math.pow(ex, 2.6)), .62), along = Math.pow(clamp((ev - CR) / .11), .7);
+      z = .012 + .118 * across * along + .004 * Math.sin(23 * u + 31 * v) * across;
+    }
+    p.setZ(i, back ? -z : z);
+    if (back) uv.setX(i, 1 - u);
+  }
+  if (back) { const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; } }
+  g.computeVertexNormals(); return g;
+}
+const GF = pillow(false), GB = pillow(true);
+const shadowTex = (() => { const c = document.createElement("canvas"); c.width = c.height = 128; const x = c.getContext("2d"); const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, "rgba(30,18,40,.55)"); g.addColorStop(1, "rgba(30,18,40,0)"); x.fillStyle = g; x.fillRect(0, 0, 128, 128); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+const SG = new THREE.PlaneGeometry(1.25, 1.04 * BH);
+const TEX = []; // [front, back] per flavour
+
+function mixHex(a, b, t) { const p = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(",")})`; }
+function rgba(h, a) { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; }
+function makeTextures(img, f, fi) {
+  const s = img.naturalWidth / SW, [x, y, w, h] = f.box;
+  const W = Math.round((w + 8) * 1.5 * .75), H = Math.round(W * BH);
+  const src = [(x - 4) * s, (y - 4) * s, (w + 8) * s, (h + 8) * s];
+  const fc = document.createElement("canvas"); fc.width = W; fc.height = H;
+  fc.getContext("2d").drawImage(img, ...src, 0, 0, W, H);
+  const bc = document.createElement("canvas"); bc.width = W; bc.height = H; const c = bc.getContext("2d");
+  c.save(); c.translate(W, 0); c.scale(-1, 1); c.drawImage(img, ...src, 0, 0, W, H); c.restore();
+  c.globalCompositeOperation = "source-atop";
+  c.fillStyle = rgba(f.col, .9); c.fillRect(0, H * .075, W, H * .85);
+  c.fillStyle = rgba(f.col, .35); c.fillRect(0, 0, W, H * .075); c.fillRect(0, H * .925, W, H * .075);
+  const sh = c.createLinearGradient(0, 0, W, 0);
+  [[0, "rgba(0,0,0,.10)"], [.28, "rgba(255,255,255,.14)"], [.5, "rgba(255,255,255,0)"], [.8, "rgba(0,0,0,.04)"], [1, "rgba(0,0,0,.14)"]].forEach(([o, cl]) => sh.addColorStop(o, cl));
+  c.fillStyle = sh; c.fillRect(0, H * .075, W, H * .85);
+  const ink = mixHex(f.col, "#1c1a1f", .78);
+  c.fillStyle = ink; c.textAlign = "center"; c.textBaseline = "alphabetic";
+  c.font = `${W * .085}px "Archivo Black"`; c.fillText("بازوكا", W / 2, H * .15);
+  c.font = `500 ${W * .042}px "DM Mono"`; c.fillText(`${f.name.toUpperCase()} · 50 G`, W / 2, H * .185);
+  const rr = (x0, y0, w0, h0, r) => { c.beginPath(); c.roundRect(x0, y0, w0, h0, r); c.fill(); };
+  c.fillStyle = "rgba(255,255,255,.92)"; rr(W * .15, H * .215, W * .7, H * .36, W * .03);
+  c.fillStyle = "#1c1a1f"; c.textAlign = "left";
+  const L = W * .19, R = W * .81;
+  c.font = `${W * .058}px "Archivo Black"`; c.fillText("NUTRITION", L, H * .255);
+  c.font = `400 ${W * .032}px "DM Mono"`; c.fillText("Serving size 1 bar (50 g)", L, H * .278);
+  c.fillRect(L, H * .287, R - L, Math.max(2, W * .008));
+  const rows = [["Calories", "210"], ["Protein", "12 g"], ["Total fat", "9 g"], ["Carbohydrate", "22 g"], ["Fibre", "6 g"], ["Sugars", "8 g"], ["Salt", "0.2 g"]];
+  rows.forEach(([a, b], i) => {
+    const yy = H * (.315 + i * .034);
+    c.font = `${i < 2 ? 500 : 400} ${W * .036}px "DM Mono"`; c.textAlign = "left"; c.fillText(a, L, yy); c.textAlign = "right"; c.fillText(b, R, yy);
+    c.fillRect(L, yy + H * .009, R - L, 1);
+  });
+  c.fillStyle = ink; c.textAlign = "center";
+  c.font = `500 ${W * .038}px "DM Mono"`; c.fillText("المكونات", W / 2, H * .62);
+  c.font = `400 ${W * .034}px "DM Mono"`;
+  const words = f.ing.split(" "); let line = "", ly = H * .645;
+  for (const wd of words) { const t = line ? line + " " + wd : wd; if (c.measureText(t).width > W * .7) { c.fillText(line, W / 2, ly); line = wd; ly += H * .022; } else line = t; }
+  c.fillText(line, W / 2, ly);
+  c.fillStyle = "#fff"; rr(W * .3, H * .735, W * .4, H * .11, W * .02);
+  c.fillStyle = "#1c1a1f"; let bx = W * .33, seed = fi * 97 + 13;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  while (bx < W * .67) { const bw = 1 + Math.floor(rnd() * 3) * W * .006; c.fillRect(bx, H * .748, bw, H * .068); bx += bw + W * (.004 + rnd() * .008); }
+  c.font = `400 ${W * .026}px "DM Mono"`; c.fillText(`0 81${fi}42 31${fi}7 ${fi}`, W / 2, H * .834);
+  c.fillStyle = ink; c.font = `500 ${W * .038}px "DM Mono"`; c.fillText("بيتقلي طازة", W / 2, H * .885);
+  const mk = (cv) => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  TEX[fi] = [mk(fc), mk(bc)];
+  const rsrc = REALIMG[fi];
+  if (rsrc) {
+    const cw = 768, ch = 1024, cv = document.createElement("canvas");
+    cv.width = cw; cv.height = ch;
+    const g2 = cv.getContext("2d");
+    const im = new Image();
+    im.onload = () => {
+      const r = Math.min((cw * .96) / im.width, (ch * .96) / im.height);
+      const dw = im.width * r, dh = im.height * r;
+      g2.clearRect(0, 0, cw, ch);
+      g2.drawImage(im, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
+      if (TEX[fi]) { TEX[fi][0].needsUpdate = true; TEX[fi][1].needsUpdate = true; }
+    };
+    im.src = rsrc;
+    const t = mk(cv);
+    TEX[fi] = [t, t];
+  }
+}
+
+class Bar {
+  constructor() {
+    const m = () => new THREE.MeshPhysicalMaterial({ transparent: true, alphaTest: .5, roughness: .45, metalness: 0, clearcoat: .5, clearcoatRoughness: .32, envMapIntensity: .42 });
+    this.mf = m(); this.mb = m();
+    this.g = new THREE.Group(); this.g.rotation.order = "ZYX";
+    this.front = new THREE.Mesh(GF, this.mf); this.back = new THREE.Mesh(GB, this.mb);
+    this.front.userData.bar = this.back.userData.bar = this;
+    this.g.add(this.front, this.back); scene.add(this.g);
+    this.sm = new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false });
+    this.sh = new THREE.Mesh(SG, this.sm); this.sh.renderOrder = -1; scene.add(this.sh);
+    this.fl = -1; this.k = 0; this.hide();
+  }
+  setFl(f) { if (f === this.fl || !TEX[f]) return; this.fl = f; this.mf.map = TEX[f][0]; this.mb.map = TEX[f][1]; this.mf.needsUpdate = this.mb.needsUpdate = true; }
+  hide() { this.g.visible = this.sh.visible = false; }
+  place(s) {
+    if (!(s.op > .01)) { this.hide(); return; }
+    this.g.visible = this.sh.visible = true;
+    const sc = s.h / BH, D2R = Math.PI / 180;
+    this.g.position.set(s.x - VW / 2, VH / 2 - s.y, s.z || 0);
+    this.g.scale.set(sc * (s.sx || 1), sc * (s.sy || 1), sc);
+    this.g.rotation.set((s.rx || 0) * D2R, (s.ry || 0) * D2R, -(s.rz || 0) * D2R);
+    const op = Math.min(1, s.op);
+    for (const m of [this.mf, this.mb]) { m.opacity = op; m.alphaTest = Math.max(.002, .5 * op); }
+    this.sh.position.set(s.x - VW / 2, VH / 2 - s.y - .05 * s.h, (s.z || 0) - .32 * s.h);
+    this.sh.rotation.z = -(s.rz || 0) * D2R;
+    this.sh.scale.set(sc * Math.max(.3, Math.abs(Math.cos((s.ry || 0) * D2R))), sc, 1);
+    this.sm.opacity = .5 * op * (s.shadow ?? 1);
+  }
+}
+
+/* ---------- state ---------- */
+const hero = $("#flavors"), inside = $("#inside"), shop = $("#shop"), range = $("#range");
+let ready = false, pos = -2.6, target = 1, shownFl = 1, tw = null;
+const pool = Array.from({ length: 11 }, () => null), bars = [];
+let trav = null;
+let lastInteract = performance.now(), autoOn = !RM, dragging = false;
+const heroU = () => phone ? Math.min(VW / 560, hero.offsetHeight / 980) : Math.min(VW / 1440, hero.offsetHeight / 900);
+const SL = [[0, 0, 430, 0, 0], [245, 24, 330, 4, 16], [452, 44, 312, 8, 26], [660, 80, 296, 12, 34], [860, 118, 280, 15, 40]];
+function arcCentre() { const r = hero.getBoundingClientRect(), u = heroU(); return [r.left + VW / 2, r.top + (phone ? r.height * .4 : r.height / 2 - 78 * u), u]; }
+function arcState(k, j, now) {
+  const [cx, cy, u] = arcCentre(), a = Math.min(Math.abs(k), 4), i = Math.min(3, Math.floor(a)), f = a - i, sg = Math.sign(k) || 1;
+  const A = SL[i], B = SL[Math.min(4, i + 1)], L = (n) => lerp(A[n], B[n], f), spread = phone ? 1.02 : 1;
+  const s = { x: cx + sg * L(0) * u * spread, y: cy + L(1) * u, h: L(2) * u, rz: sg * L(3), ry: sg * L(4), rx: 0, z: -a * 34 * u, op: a <= 3.3 ? 1 : clamp(1 - (a - 3.3) / .6), shadow: 1 };
+  if (!RM) { const b = Math.sin(now / 4600 * 2 * Math.PI + 1.37 * j); s.y -= (.5 * b + .5) * 9 * u; s.rz += .4 * b; }
+  return s;
+}
+
+/* ---------- hero title / counter / reveal ---------- */
+const titleEl = $("#title"), countEl = $("#count");
+const mcv = document.createElement("canvas").getContext("2d");
+const mw = (t) => { mcv.font = '900 100px Alexandria, sans-serif'; return mcv.measureText(t).width; };
+function fitTitle() {
+  const name = FL[shownFl].name;
+  if (phone) { const whole = mw(name); titleEl.style.fontSize = Math.min(clamp(VW * .125, 40, 64), (VW - 28) * 100 / Math.max(whole, 1)) + "px"; }
+  else { const u = Math.min(VW / 1440, VH / 900); titleEl.style.fontSize = Math.min(96 * u, 760 * u * 100 / mw(name)) + "px"; }
+}
+function buildTitle(name) {
+  /* Arabic: the title must stay one joined string — no per-letter or per-word spans. */
+  const t = (name || "").trim();
+  titleEl.textContent = t || (FL[shownFl] && FL[shownFl].name) || "";
+}
+function swapTitle(name, dir) {
+  /* Arabic titles: rebuild as one joined string, then a single slide-in. No fill-forwards,
+     so the title can never be left stuck at opacity 0. */
+  buildTitle(name); fitTitle();
+  if (RM) return;
+  const d = dir >= 0 ? 1 : -1;
+  titleEl.animate([{ transform: `translateY(${46 * d}%)`, opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], { duration: 520, easing: "cubic-bezier(.22,1,.36,1)", fill: "none" });
+}
+function softSwap(el, apply, o = { out: 220, gap: 60, inn: 380 }) {
+  if (RM) { apply(); return; }
+  el.animate([{ translate: "0 0", opacity: 1 }, { translate: "0 -10px", opacity: 0 }], { duration: o.out, easing: "cubic-bezier(.5,0,.75,0)", fill: "forwards" });
+  setTimeout(() => { apply(); el.animate([{ translate: "0 14px", opacity: 0 }, { translate: "0 0", opacity: 1 }], { duration: o.inn, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }); }, o.out + o.gap);
+}
+let reveal = null;
+const revealEl = $("#reveal");
+function finishReveal() { if (!reveal) return; document.documentElement.style.setProperty("--flav", reveal.col); revealEl.style.setProperty("--rv", "transparent"); revealEl.style.maskImage = revealEl.style.webkitMaskImage = ""; reveal = null; }
+function flavourChange(f, dir) {
+  if (f === shownFl) return;
+  shownFl = f;
+  finishReveal();
+  if (RM) document.documentElement.style.setProperty("--flav", FL[f].col);
+  else { reveal = { col: FL[f].col, t0: performance.now() }; revealEl.style.setProperty("--rv", FL[f].col); revealEl.style.maskImage = revealEl.style.webkitMaskImage = "radial-gradient(circle,#000 0,transparent 0)"; }
+  swapTitle(FL[f].name, dir);
+  softSwap(countEl, () => (countEl.textContent = "0" + (f + 1)));
+  $$(".card").forEach((c, i) => c.classList.toggle("live", i === f));
+  if (step === 3) softSwap(inHead, () => setHead(3), { out: 240, gap: 40, inn: 460 });
+}
+function goTo(to, dur) {
+  lastInteract = performance.now();
+  const from = pos, dist = Math.abs(to - from);
+  target = to;
+  const fl = mod(to, 5), dir = Math.sign(to - from);
+  if (RM) { pos = to; tw = null; flavourChange(fl, dir); return; }
+  const d = dur ?? 650 + 160 * Math.max(0, Math.round(dist) - 1);
+  tw = { from, to, t0: performance.now(), d, ease: glide, fired: false, fl, dir };
+}
+
+/* ---------- hero input ---------- */
+const arcEl = $("#arc"), ray = new THREE.Raycaster();
+function pickBar(cx, cy) {
+  const v = new THREE.Vector2(cx / VW * 2 - 1, -(cy / VH) * 2 + 1); ray.setFromCamera(v, camera);
+  const objs = []; for (const b of [...pool, trav]) if (b && b.g.visible) objs.push(b.front, b.back);
+  const hit = ray.intersectObjects(objs, false)[0]; return hit ? hit.object.userData.bar : null;
+}
+let pd = null;
+arcEl.addEventListener("pointerdown", (e) => { if (e.button !== 0 || !ready) return; pd = { x: e.clientX, y: e.clientY, pos0: pos, id: e.pointerId, moved: false, v: 0, lx: e.clientX, lt: performance.now() }; });
+arcEl.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "mouse" && !pd) { arcEl.style.cursor = pickBar(e.clientX, e.clientY) ? "pointer" : "grab"; }
+  if (!pd) return;
+  const dx = e.clientX - pd.x;
+  if (!pd.moved) { if (Math.abs(dx) <= 6) return; pd.moved = true; dragging = true; tw = null; arcEl.setPointerCapture(e.pointerId); document.body.classList.add("dragging"); pd.x = e.clientX; pd.pos0 = pos; }
+  const slotPx = 245 * heroU() * (phone ? 1.02 : 1), now = performance.now();
+  pos = pd.pos0 - (e.clientX - pd.x) / slotPx;
+  const dt = Math.max(1, now - pd.lt), v = -(e.clientX - pd.lx) / slotPx / dt;
+  pd.v = lerp(pd.v, v, .4); pd.lx = e.clientX; pd.lt = now; lastInteract = now;
+});
+function release(cancel) {
+  if (!pd) return;
+  const p = pd; pd = null; dragging = false; document.body.classList.remove("dragging");
+  if (!p.moved) {
+    if (cancel) return;
+    const b = pickBar(p.x, p.y); if (b && b !== trav) goTo(target + b.k); return;
+  }
+  if (cancel && Math.abs(pos - Math.round(pos)) < .02) { pos = Math.round(pos); target = pos; flavourChange(mod(target, 5), 0); return; }
+  const to = Math.round(pos + clamp(p.v * 220, -2, 2));
+  goTo(to, Math.max(380, 650 * Math.min(1, Math.abs(to - pos) + .35)));
+}
+arcEl.addEventListener("pointerup", () => release(false));
+arcEl.addEventListener("pointercancel", () => release(true));
+$("#play").addEventListener("click", () => goTo(target + 1));
+const autoBtn = $("#auto");
+function setAuto(v) { autoOn = v; autoBtn.setAttribute("aria-pressed", v); $("#autoIco").innerHTML = v ? '<rect x="2" y="1.5" width="2.2" height="7" rx="1"/><rect x="5.8" y="1.5" width="2.2" height="7" rx="1"/>' : '<path d="M2.5 1.2v7.6L8.8 5z"/>'; lastInteract = performance.now(); }
+autoBtn.addEventListener("click", () => setAuto(!autoOn));
+setAuto(autoOn);
+const heroVis = () => { const r = hero.getBoundingClientRect(); return clamp((Math.min(r.bottom, VH) - Math.max(r.top, 0)) / r.height); };
+addEventListener("keydown", (e) => {
+  if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && heroVis() >= .5 && ready) { e.preventDefault(); goTo(target + (e.key === "ArrowRight" ? 1 : -1)); }
+  stopSmooth();
+});
+setInterval(() => {
+  const now = performance.now();
+  if (!ready || !autoOn || dragging || document.hidden || tw || now - lastInteract < 3200 || heroVis() < .6) return;
+  goTo(target + 1);
+}, 200);
+
+/* ---------- floating bits ---------- */
+const BITPOS = [[.12, .2, 120, -18, 0], [.86, .18, 96, 22, 2], [.07, .74, 84, 12, 3], [.655, .15, 78, -10, 4], [.205, .885, 70, 30, 1]];
+const bitEls = BITPOS.map(([, , , , b]) => { const e = document.createElement("i"); e.className = "bit"; spr(e, BITS[b]); $("#bits").appendChild(e); return e; });
+function layoutBits() {
+  const u = Math.min(VW / 1440, VH / 900);
+  bitEls.forEach((e, i) => {
+    const [x, y, s, r, b] = BITPOS[i], [, , w, h] = BITS[b], sz = s * u * (phone ? 1.3 : 1);
+    Object.assign(e.style, { left: x * 100 + "%", top: y * 100 + "%", width: sz + "px", height: sz * h / w + "px", rotate: r + "deg", display: phone && [1, 3, 4].includes(i) ? "none" : "" });
+  });
+}
+function startBits() {
+  bitEls.forEach((e, i) => {
+    if (RM) { e.style.opacity = .55; return; }
+    e.animate([{ opacity: 0 }, { opacity: .6 }], { duration: 900, delay: 300 + 90 * i, fill: "forwards" });
+    const sx = i % 2 ? 13 : -12;
+    e.animate([{ transform: "translate(0,0) rotate(0deg)" }, { transform: `translate(${sx}px,${-(22 + 3 * i)}px) rotate(${i % 2 ? 11 : -10}deg)` }, { transform: "translate(0,0) rotate(0deg)" }], { duration: 7000 + 900 * i, iterations: Infinity, easing: "ease-in-out", composite: "add" });
+  });
+}
+
+/* ---------- section 2 ---------- */
+const STEPS = [
+  ["دجاج طازة|كل يوم", "بيتتبل ويتغطى في كورن فليكس|ويتقلي في نفس اليوم.", 0],
+  ["مفيش|تجميد", "مكونات حقيقية.|طعم حقيقي.", 180],
+  ["بيتعمل|في نفس اليوم", "من المطبخ للسلة|في دقايق.", 360],
+  [null, "٩ قطع في البوكس.|مفيش حاجة ناقصة.", 720],
+];
+const ICONS = ['<path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15zM5 19l8-8"/>', '<path d="M8 4v6M12 4v6M16 4v6M8 14v6M12 14v6M16 14v6"/>', '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', '<path d="M13 3 5 14h6l-1 7 8-11h-6z"/>'];
+const inHead = $("#inHead"), inCap = $("#inCap"), inNum = $("#inNum"), inIcons = $("#inIcons"), inFront = $("#inFront"), inDark = $("#inDark"), inBar = $("#inBar");
+ICONS.forEach((p, i) => { const b = document.createElement("button"); b.setAttribute("aria-label", "خطوة 0" + (i + 1)); b.innerHTML = `<svg viewBox="0 0 24 24">${p}</svg>`; b.onclick = () => { const r = inside.getBoundingClientRect(), span = inside.offsetHeight - VH; smoothTo(scrollY + r.top + span * (i * .19 + .095)); }; inIcons.appendChild(b); });
+function setHead(s) {
+  if (s === 3) inHead.innerHTML = FL[shownFl].name.toUpperCase().split(" ").map((w) => (w.length > 9 ? `<span style="font-size:.72em">${w}</span>` : w)).join("<br>");
+  else inHead.innerHTML = STEPS[s][0].replace("|", "<br>");
+}
+function setStepText(s) { setHead(s); inCap.innerHTML = STEPS[s][1].replace("|", "<br>"); inNum.textContent = "0" + (s + 1); $$("button", inIcons).forEach((b, i) => b.classList.toggle("on", i === s)); }
+let step = 0, flip = 0, flipTw = null;
+setStepText(0);
+function changeStep(s) {
+  if (s === step) return;
+  step = s; const to = STEPS[s][2];
+  if (RM) { flip = to; setStepText(s); return; }
+  const half = Math.abs(to - flip) / 180, d = 720 * clamp(half, .4, 2);
+  flipTw = { from: flip, to, t0: performance.now(), d };
+  setTimeout(() => { for (const el of [inHead, inNum, inCap]) softSwap(el, () => setStepText(step), { out: 240, gap: 40, inn: 460 }); $$("button", inIcons).forEach((b, i) => b.classList.toggle("on", i === step)); }, .38 * Math.min(d, 720));
+}
+/* storm pieces */
+const storm = $("#storm");
+let sseed = 7; const srnd = () => ((sseed = (sseed * 16807) % 2147483647) / 2147483647);
+const pieces = Array.from({ length: 20 }, (_, i) => {
+  const e = document.createElement("i"); e.className = "piece"; storm.appendChild(e);
+  return { e, a: srnd() * Math.PI * 2, ph: i / 20 + srnd() * .03, spin: (srnd() < .5 ? -1 : 1) * 360, size: .7 + srnd() * .7, own: srnd() < .7, rb: Math.floor(srnd() * 5), b: -1 };
+});
+
+/* ---------- shop ---------- */
+const cardsEl = $("#cards");
+const SPLIT = ["بازوكا<br>٩ قطع", "فلاش<br>السعادة", "جولدن<br>سنايبر", "كومبو<br>دبل", "دويتو<br>٦ قطع"];
+const cardState = FL.map(() => ({ tx: 0, ty: 0, poke: -1e9 }));
+const cards = FL.map((f, i) => {
+  const c = document.createElement("div"); c.className = "card" + (i === shownFl ? " live" : ""); c.style.background = f.col;
+  c.innerHTML = `<div class="nm disp">${SPLIT[i]}</div><div class="prc">${f.pr} ج.م</div><i class="pk"></i><button class="add" aria-label="ضيف ${f.name} للسلة"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>`;
+  const pk = $(".pk", c); spr(pk, f.box, 4);
+  c.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    cardState[i].tx = x; cardState[i].ty = y; c.classList.add("tilt");
+    c.style.transform = `translateY(-8px) rotateX(${-y * 12}deg) rotateY(${x * 12}deg)${c.dataset.down ? " scale(.97)" : ""}`; c.style.boxShadow = "0 24px 40px -18px rgba(40,30,20,.35)";
+  });
+  c.addEventListener("pointerleave", () => { cardState[i].tx = cardState[i].ty = 0; c.classList.remove("tilt"); c.style.transform = c.style.boxShadow = ""; delete c.dataset.down; });
+  c.addEventListener("pointerdown", () => { c.dataset.down = 1; c.style.scale = ".97"; });
+  c.addEventListener("pointerup", () => { delete c.dataset.down; c.style.scale = ""; });
+  pk.addEventListener("click", () => poke(i));
+  c.addEventListener("click", (e) => { if (e.target.closest(".add")) return; if (c.classList.contains("live")) poke(i); });
+  $(".add", c).addEventListener("click", (e) => { e.stopPropagation(); flyToCart([pk], 1); });
+  cardsEl.appendChild(c); return c;
+});
+function poke(i) {
+  cardState[i].poke = performance.now();
+  if (!cards[i].classList.contains("live") && !RM) $(".pk", cards[i]).animate([{ scale: "1 1" }, { scale: "1.06 .93", offset: .3 }, { scale: ".97 1.04", offset: .6 }, { scale: "1 1" }], { duration: 500 });
+}
+function pokeScale(i, now) {
+  const t = (now - cardState[i].poke) / 500; if (t < 0 || t >= 1) return [1, 1];
+  const K = [[0, 1, 1], [.3, 1.06, .93], [.6, .97, 1.04], [1, 1, 1]];
+  for (let k = 1; k < K.length; k++) if (t <= K[k][0]) { const f = (t - K[k - 1][0]) / (K[k][0] - K[k - 1][0]); return [lerp(K[k - 1][1], K[k][1], f), lerp(K[k - 1][2], K[k][2], f)]; }
+  return [1, 1];
+}
+
+/* ---------- cart ---------- */
+let cartN = 0;
+const badge = $("#badge"), basket = $("#basket");
+function bumpBadge() {
+  badge.textContent = cartN;
+  if (RM) { badge.style.transform = "scale(1)"; return; }
+  badge.animate([{ transform: badge.style.transform || "scale(0)" }, { transform: "scale(1.5)" }, { transform: "scale(1)" }], { duration: 350, fill: "forwards" });
+  badge.style.transform = "scale(1)";
+}
+function flyToCart(srcs, items) {
+  if (RM) { cartN += items; bumpBadge(); return; }
+  const br = basket.getBoundingClientRect(), bx = br.left + br.width / 2, by = br.top + br.height / 2;
+  let left = srcs.length;
+  srcs.forEach((s, i) => {
+    const r = s.getBoundingClientRect(), cs = getComputedStyle(s), f = document.createElement("i");
+    f.className = "flyer";
+    Object.assign(f.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px", backgroundSize: cs.backgroundSize, backgroundPosition: cs.backgroundPosition });
+    document.body.appendChild(f);
+    const dx = bx - (r.left + r.width / 2), dy = by - (r.top + r.height / 2), k = Math.min(.2, 30 / r.height), lift = Math.min(160, .35 * Math.abs(dy) + 60);
+    f.animate([{ transform: "translate(0,0) scale(1) rotate(0)", opacity: 1 }, { transform: `translate(${dx * .4}px,${dy * .4 - lift}px) scale(${.45 + k}) rotate(-10deg)`, opacity: 1, offset: .45 }, { transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(-18deg)`, opacity: .15 }],
+      { duration: 900, delay: i * 120, easing: "cubic-bezier(.5,0,.2,1)", fill: "both" }).finished.then(() => {
+      f.remove(); basket.animate([{ scale: 1 }, { scale: 1.18 }, { scale: 1 }], { duration: 320 });
+      if (--left === 0) { cartN += items; bumpBadge(); }
+    });
+  });
+}
+
+/* ---------- builder ---------- */
+const glow = $("#glow"), thumbsEl = $("#thumbs"), buy = $("#buy"), buyLbl = $("#buyLbl");
+const SLOTPOS = [[50.2, 37], [34.8, 59.3], [64.8, 59.3]];
+const pack = [null, null, null]; let touched = false;
+const slotEls = SLOTPOS.map(([x, y], i) => {
+  const s = document.createElement("div"); s.className = "slot"; s.style.left = x + "%"; s.style.top = y + "%";
+  const b = document.createElement("button"); b.className = "x"; b.setAttribute("aria-label", "Remove bar"); b.innerHTML = '<svg viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8"/></svg>';
+  b.onclick = () => { if (pack[i] == null) return; touched = true; pack[i] = null; renderPack(); };
+  s.appendChild(b); glow.appendChild(s); return s;
+});
+const thumbEls = FL.map((f, i) => {
+  const t = document.createElement("button"); t.className = "thumb";
+  t.innerHTML = `<span class="sq" style="background:${f.col}"><i></i></span><span class="tl">${f.name}<span class="rg"></span></span>`;
+  spr($("i", t), f.box, 4);
+  t.onclick = () => { const e = pack.indexOf(null); if (e < 0) return; touched = true; pack[e] = i; renderPack(e); };
+  thumbsEl.appendChild(t); return t;
+});
+function renderPack(added = -1) {
+  slotEls.forEach((s, i) => {
+    const f = pack[i]; let bar = $(".bar", s);
+    s.classList.toggle("full", f != null);
+    if (f == null) { bar?.remove(); return; }
+    if (!bar || +bar.dataset.f !== f || i === added) { bar?.remove(); bar = document.createElement("i"); bar.className = "bar"; bar.dataset.f = f; spr(bar, FL[f].box, 4); s.prepend(bar); }
+  });
+  thumbEls.forEach((t, i) => { const n = pack.filter((p) => p === i).length, r = $(".rg", t); r.classList.toggle("on", n > 0); r.textContent = n === 0 ? "" : n === 1 ? "✓" : n; });
+  const need = pack.filter((p) => p == null).length;
+  if (!buy.classList.contains("done")) { buy.disabled = need > 0; buyLbl.textContent = need ? `اختار ${need} كمان` : "ضيف للسلة"; }
+  if (added >= 0) { glow.style.setProperty("--g", rgba(FL[pack[added]].col, .72)); glow.classList.remove("pulse"); void glow.offsetWidth; glow.classList.add("pulse"); }
+}
+buy.onclick = () => {
+  if (pack.includes(null)) return;
+  touched = true;
+  flyToCart($$(".slot .bar", glow), 1);
+  setTimeout(() => {
+    pack.fill(null); renderPack(); buy.classList.add("done"); buy.disabled = false; buyLbl.textContent = "اتضاف للسلة ✓";
+    setTimeout(() => { buy.classList.remove("done"); renderPack(); }, 1600);
+  }, 60);
+};
+renderPack();
+new IntersectionObserver((es, o) => es.forEach((e) => {
+  if (!e.isIntersecting) return; o.disconnect();
+  if (touched) return;
+  [0, 1, 2].forEach((k) => setTimeout(() => { if (touched) return; pack[k] = mod(shownFl + k, 5); renderPack(k); }, 250 + 160 * k));
+}), { threshold: .3 }).observe(range);
+
+/* reveals */
+new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("shown"); o.unobserve(e.target); } }), { threshold: .18 }).observe($("#shopHead"));
+new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { $("#shopCap").classList.add("shown"); cards.forEach((c, i) => setTimeout(() => c.classList.add("vis"), RM ? 0 : i * 80)); o.disconnect(); } }), { threshold: .15 }).observe(shop);
+new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("shown"); o.unobserve(e.target); } }), { threshold: .18 }).observe($("#rangeHead"));
+
+/* ---------- nav ---------- */
+const nav = $("#nav"), pill = $("#pill"), hl = $(".hl", pill), links = $$("a", pill);
+let activeLink = -1;
+function updateNav() {
+  const secs = [hero, inside, shop, range];
+  let a = 0; secs.forEach((s, i) => { if (s.getBoundingClientRect().top <= VH * .35) a = i; });
+  if (a !== activeLink) {
+    activeLink = a; links.forEach((l, i) => l.classList.toggle("on", i === a));
+    const l = links[a]; hl.style.left = l.offsetLeft + "px"; hl.style.width = l.offsetWidth + "px";
+  }
+  nav.classList.toggle("dark", a === 3); pill.classList.toggle("light", a === 2);
+}
+links.forEach((l) => l.addEventListener("click", (e) => { e.preventDefault(); const t = document.getElementById(l.dataset.s); smoothTo(scrollY + t.getBoundingClientRect().top); }));
+$(".dibs").addEventListener("click", (e) => { e.preventDefault(); smoothTo(scrollY + range.getBoundingClientRect().top); });
+$(".brand").addEventListener("click", (e) => { e.preventDefault(); smoothTo(0); });
+
+/* ---------- smooth wheel scroll ---------- */
+const fine = matchMedia("(pointer: fine)").matches;
+let sTarget = null, sCur = scrollY, sLast = 0;
+const maxScroll = () => document.documentElement.scrollHeight - VH;
+function smoothTo(y) { y = clamp(y, 0, maxScroll()); if (RM || !fine) { scrollTo(0, y); return; } if (sTarget == null) sCur = scrollY; sTarget = y; }
+function stopSmooth() { sTarget = null; }
+addEventListener("wheel", (e) => {
+  if (!fine || RM || e.ctrlKey || document.body.classList.contains("locked") || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+  e.preventDefault();
+  const m = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? VH : 1;
+  if (sTarget == null) sCur = scrollY;
+  sTarget = clamp((sTarget ?? scrollY) + e.deltaY * m, 0, maxScroll());
+}, { passive: false });
+addEventListener("pointerdown", stopSmooth);
+
+/* ---------- frame loop ---------- */
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(64, now - lastT); lastT = now;
+  if (sTarget != null) { sCur += (sTarget - sCur) * (1 - Math.exp(-dt / 120)); if (Math.abs(sTarget - sCur) < .5) { sCur = sTarget; sTarget = null; } scrollTo(0, sCur); }
+  if (tw) {
+    const t = clamp((now - tw.t0) / tw.d); pos = lerp(tw.from, tw.to, tw.ease(t));
+    if (!tw.fired && t >= .55 && tw.ease === glide) { tw.fired = true; flavourChange(tw.fl, tw.dir); }
+    if (t >= 1) { if (!tw.fired && tw.ease === glide) { tw.fired = true; flavourChange(tw.fl, tw.dir); } pos = tw.to; tw = null; }
+  }
+  if (reveal) {
+    const t = clamp((now - reveal.t0) / 420), [cx, cy] = arcCentre(), hr = hero.getBoundingClientRect(), lx = cx - hr.left, ly = cy - hr.top;
+    const R = 1.45 * Math.max(...[[0, 0], [hr.width, 0], [0, hr.height], [hr.width, hr.height]].map(([a, b]) => Math.hypot(a - lx, b - ly)));
+    const r = R * glide(t), f = Math.max(60, .35 * r);
+    revealEl.style.maskImage = revealEl.style.webkitMaskImage = `radial-gradient(circle at ${lx}px ${ly}px,#000 ${Math.max(0, r - f)}px,transparent ${r}px)`;
+    if (t >= 1) finishReveal();
+  }
+  updateNav();
+  if (ready) render(now);
+  requestAnimationFrame(frame);
+}
+
+let phoneScrolled = false;
+function render(now) {
+  /* section 2 */
+  const ir = inside.getBoundingClientRect(), span = ir.height - VH, p = clamp(-ir.top / span);
+  const s = ir.top > 0 ? 0 : Math.floor(Math.min(p, .759) / .19);
+  changeStep(clamp(s, 0, 3));
+  if (flipTw) { const t = clamp((now - flipTw.t0) / flipTw.d), e = -(Math.cos(Math.PI * t) - 1) / 2; flip = lerp(flipTw.from, flipTw.to, e); if (t >= 1) { flip = flipTw.to; flipTw = null; } }
+  const q = clamp((p - .76) / .24);
+  const vis = ir.top < VH && ir.bottom > 0;
+  inFront.style.visibility = vis ? "visible" : "hidden";
+  const pinY = ir.top > 0 ? ir.top : ir.bottom < VH ? ir.bottom - VH : 0;
+  inFront.style.transform = `translateY(${pinY}px)`;
+  $("#inFrontFrame").style.opacity = 1 - clamp(4 * q); inNum.style.opacity = 1 - clamp(4 * q);
+  inDark.style.opacity = clamp(3.5 * q) * .42;
+  const R = .55 * Math.hypot(VW, VH), base = .085 * Math.min(VW, VH);
+  pieces.forEach((pc) => {
+    const sv = clamp((q - .45 * pc.ph) / .55);
+    if (RM || q <= 0 || q >= 1 || sv <= 0 || sv >= 1) { pc.e.style.display = "none"; return; }
+    const b = pc.own ? FL[shownFl].bit : pc.rb;
+    if (b !== pc.b) { pc.b = b; spr(pc.e, BITS[b]); const [, , w, h] = BITS[b]; pc.e.style.width = base + "px"; pc.e.style.height = base * h / w + "px"; }
+    const rad = (.06 + sv ** 1.5 * .95) * R, x = VW / 2 + Math.cos(pc.a) * rad, y = VH / 2 + Math.sin(pc.a) * rad * .8;
+    pc.e.style.display = "block";
+    pc.e.style.transform = `translate(${x - base / 2}px,${y - base / 2}px) scale(${(.2 + 1.7 * sv) * pc.size}) rotate(${pc.spin * sv}deg)`;
+    pc.e.style.opacity = Math.sin(Math.PI * sv) * clamp(5 * q) * clamp(6 * (1 - q));
+  });
+
+  /* traveller + pool */
+  const jT = Math.round(target), p1 = clamp(1 - ir.top / VH), sr = shop.getBoundingClientRect(), p3 = clamp((VH - sr.top) / (.7 * VH));
+  const others = 1 - clamp(1.6 * p1), base0 = Math.floor(pos);
+  let n = 0;
+  for (let j = base0 - 5; j <= base0 + 5; j++) {
+    if (j === jT) continue;
+    const b = pool[n++]; b.k = j - pos; b.setFl(mod(j, 5));
+    const st = arcState(j - pos, j, now); st.op *= others; b.place(st);
+  }
+  while (n < pool.length) pool[n++].hide();
+  const fl = mod(jT, 5); trav.setFl(fl); trav.k = jT - pos;
+  let st = arcState(jT - pos, jT, now);
+  if (p1 > 0) {
+    const r = inBar.getBoundingClientRect();
+    const B = { x: r.left + r.width / 2, y: r.top + r.height / 2 + (RM ? 0 : Math.sin(now / 2600 * 2 * Math.PI) * 6), h: r.height, rz: 14, ry: flip + (RM ? 0 : 720 * q), rx: 0, z: 0, op: 1, shadow: 1 };
+    st = mix(st, B, eio(p1));
+    if (p3 > 0) {
+      if (phone && !phoneScrolled) { phoneScrolled = true; cards[fl].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); }
+      const pk = $(".pk", cards[fl]).getBoundingClientRect(), cs = cardState[fl];
+      const C = { x: pk.left + pk.width / 2, y: pk.top + pk.height / 2, h: pk.height, rz: 0, ry: Math.round(B.ry / 360) * 360 + cs.tx * 14, rx: -cs.ty * 14, z: 30, op: 1, shadow: .7 };
+      st = mix(st, C, eio(p3));
+      const [sx, sy] = pokeScale(fl, now); st.sx = lerp(1, sx, eio(p3)); st.sy = lerp(1, sy, eio(p3));
+    }
+  }
+  trav.place(st);
+  renderer.render(scene, camera);
+}
+function mix(a, b, t) { const o = {}; for (const k of ["x", "y", "h", "rz", "ry", "rx", "z", "op", "shadow"]) o[k] = lerp(a[k] ?? 0, b[k] ?? 0, t); return o; }
+
+/* ---------- intro + boot ---------- */
+const intro = $("#intro"), vid = $("#introVid");
+let entered = false;
+function enterHero() {
+  if (entered) return; entered = true;
+  intro.classList.add("gone"); document.body.classList.remove("locked"); vid.pause();
+  nav.classList.add("in"); $("#rings").classList.add("in");
+  [["#play", 500], ["#count", 620], ["#auto", 740]].forEach(([s, d]) => { const e = $(s); if (RM) e.style.opacity = 1; else e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: d, fill: "forwards" }); });
+  startBits();
+  lastInteract = performance.now();
+  if (RM) { pos = 1; target = 1; }
+  else { pos = -2.6; target = 1; tw = { from: -2.6, to: 1, t0: performance.now(), d: 1700, ease: entry, fired: true }; }
+}
+let logoShown = false;
+function showLogo() { if (logoShown || entered) return; logoShown = true; vid.pause(); intro.classList.add("logo"); setTimeout(enterHero, 380 + 650); }
+$("#skip").onclick = enterHero;
+function startIntro() {
+  if (RM) { enterHero(); return; }
+  const play = () => { try { vid.currentTime = .55; } catch (e) { /* ignore */ } vid.play().catch(() => showLogo()); };
+  if (vid.readyState >= 3) play(); else vid.addEventListener("canplay", play, { once: true });
+  vid.addEventListener("timeupdate", () => { if (vid.currentTime >= 4.6) showLogo(); });
+  vid.addEventListener("ended", showLogo); vid.addEventListener("error", showLogo);
+  setTimeout(() => { if (vid.paused || vid.currentTime < .6) showLogo(); }, 3500);
+  setTimeout(enterHero, 9000);
+}
+startIntro();
+
+buildTitle(FL[shownFl].name);
+addEventListener("resize", resize);
+resize();
+requestAnimationFrame(frame);
+(async () => {
+  const img = new Image(); img.crossOrigin = "anonymous";
+  const loaded = new Promise((r, j) => { img.onload = r; img.onerror = j; });
+  img.src = SHEET;
+  await Promise.all([loaded, document.fonts.load('400 40px "Archivo Black"'), document.fonts.load('400 20px "DM Mono"'), document.fonts.load('500 20px "DM Mono"'), document.fonts.load('700 20px Inter')]).catch(() => {});
+  FL.forEach((f, i) => makeTextures(img, f, i));
+  for (let i = 0; i < 11; i++) pool[i] = new Bar();
+  trav = new Bar(); bars.push(...pool, trav);
+  document.body.classList.add("gl");
+  fitTitle(); ready = true;
+})();
+
+/* boot safety: make sure the flavour name is on screen even if the first swap was skipped */
+setTimeout(() => {
+  try {
+    if (titleEl && !titleEl.children.length) { buildTitle(FL[shownFl].name); fitTitle(); }
+  } catch (e) {}
+}, 2400);
+
+/* ---------- bag drawer ---------- */
+const BAG = [];
+const bagCSS = document.createElement("style");
+bagCSS.textContent = `
+#bagbd{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:120}
+#bagp{position:fixed;left:0;right:0;bottom:0;z-index:121;background:#FFFCF0;color:#111;border-radius:22px 22px 0 0;
+ max-height:76svh;display:flex;flex-direction:column;transform:translateY(101%);transition:transform .42s cubic-bezier(.22,1,.36,1);
+ box-shadow:0 -18px 60px rgba(0,0,0,.28);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+body.bagopen #bagbd{opacity:1;pointer-events:auto}
+body.bagopen #bagp{transform:translateY(0)}
+.bagh{display:flex;align-items:center;gap:10px;padding:18px 20px 12px;border-bottom:1px solid rgba(17,17,17,.1)}
+.bagh b{font:700 20px/1 "IBM Plex Sans Arabic",sans-serif}
+.bagh span{background:#111;color:#FFEA0B;border-radius:999px;font:700 12px/1 "IBM Plex Sans Arabic",sans-serif;padding:5px 9px}
+.bagx{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(17,17,17,.25);background:transparent;
+ color:#111;font-size:15px;display:grid;place-items:center;cursor:pointer}
+.bagl{padding:8px 20px;overflow-y:auto;flex:1}
+.bagr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(17,17,17,.08)}
+.bagr img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:12px;flex:none}
+.bagnm{font:600 14.5px/1.3 "IBM Plex Sans Arabic",sans-serif;flex:1}
+.bagq{display:flex;align-items:center;gap:8px}
+.bagq button{width:30px;height:30px;border-radius:50%;border:0;background:#111;color:#FFEA0B;font-size:16px;line-height:1;cursor:pointer}
+.bagq b{font:700 14px/1 "IBM Plex Sans Arabic",sans-serif;min-width:14px;text-align:center}
+.bagrm{border:0;background:transparent;color:#8a8a8a;font-size:12px;cursor:pointer;text-decoration:underline;padding:0 2px}
+.card .prc{position:absolute;left:0;right:0;top:calc(92 * var(--w));text-align:center;
+ font:700 calc(15 * var(--w))/1 "IBM Plex Sans Arabic",sans-serif;color:#111;opacity:.8;pointer-events:none}
+@media (max-width:819px){.card .prc{top:84px;font-size:13px}}
+.bagpr{display:block;font:500 12px/1.3 "IBM Plex Sans Arabic",sans-serif;color:#6b6b6b;margin-top:3px}
+.bagtot{display:flex;justify-content:space-between;align-items:baseline;font:700 16px/1.2 "IBM Plex Sans Arabic",sans-serif;color:#111}
+.bagtot span{font-size:12.5px;font-weight:400;color:#6b6b6b}
+.bagempty{padding:34px 4px;text-align:center;color:#7a7a7a;font:400 14px/1.5 "IBM Plex Sans Arabic",sans-serif}
+.bagf{padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid rgba(17,17,17,.1);display:flex;flex-direction:column;gap:10px}
+.bagt{font:400 12.5px/1.4 "IBM Plex Sans Arabic",sans-serif;color:#6b6b6b;text-align:center}
+.bagw{display:block;text-align:center;background:#111;color:#FFEA0B;border-radius:999px;padding:16px;text-decoration:none;
+ font:700 15px/1 "IBM Plex Sans Arabic",sans-serif;transition:transform .2s cubic-bezier(.22,1,.36,1)}
+.bagw:active{transform:scale(.975)}
+`;
+document.head.appendChild(bagCSS);
+const bagWrap = document.createElement("div");
+bagWrap.innerHTML = '<div id="bagbd"></div><div id="bagp" role="dialog" aria-modal="true" aria-label="السلة">'
+ + '<div class="bagh"><b>السلة</b><span id="bagN">0</span><button class="bagx" id="bagX" aria-label="إغلاق">✕</button></div>'
+ + '<div class="bagl" id="bagL"></div>'
+ + '<div class="bagf"><div class="bagtot" id="bagT"></div><div class="bagt">الإجمالي النهائي بيتأكد على واتساب مع الفرع.</div><a class="bagw" id="bagW" href="#" target="_blank" rel="noopener">اطلب على واتساب</a></div>'
+ + '</div>';
+document.body.appendChild(bagWrap);
+const bagL = document.getElementById("bagL"), bagN = document.getElementById("bagN"), bagW = document.getElementById("bagW");
+function bagCount() { return BAG.reduce((a, x) => a + x.q, 0); }
+function bagTotal() { return BAG.reduce((a, x) => a + FL[x.i].pr * x.q, 0); }
+function bagOrder() {
+  const lines = BAG.map((x) => "• " + FL[x.i].name + " (BZK-" + String(FL[x.i].bzk).padStart(3, "0") + ") ×" + x.q + " = " + (FL[x.i].pr * x.q) + " ج.م").join("\n");
+  return "طلب من موقع بازوكا:\n" + lines + "\n\nالإجمالي: " + bagTotal() + " ج.م (بيتأكد مع الفرع).";
+}
+function bagRender() {
+  bagN.textContent = bagCount();
+  const bagT = document.getElementById("bagT");
+  if (bagT) bagT.innerHTML = bagCount() ? "<b>الإجمالي " + bagTotal() + " ج.م</b><span>" + bagCount() + " صنف</span>" : "<b>السلة فاضية</b><span>—</span>";
+  bagL.innerHTML = "";
+  if (!BAG.length) { bagL.innerHTML = '<div class="bagempty">السلة فاضية. دوس + على أي كومبو.</div>'; }
+  BAG.forEach((it, n) => {
+    const r = document.createElement("div"); r.className = "bagr";
+    const im = document.createElement("img"); im.src = REALIMG[it.i]; im.alt = FL[it.i].name;
+    const nm = document.createElement("div"); nm.className = "bagnm"; nm.textContent = FL[it.i].name;
+    const up = document.createElement("span"); up.className = "bagpr"; up.textContent = FL[it.i].pr + " ج.م × " + it.q + " = " + (FL[it.i].pr * it.q) + " ج.م"; nm.append(up);
+    const q = document.createElement("div"); q.className = "bagq";
+    const mi = document.createElement("button"); mi.textContent = "−"; mi.setAttribute("aria-label", "أقل");
+    const qb = document.createElement("b"); qb.textContent = it.q;
+    const pl = document.createElement("button"); pl.textContent = "+"; pl.setAttribute("aria-label", "أكتر");
+    mi.onclick = () => { it.q--; if (it.q <= 0) BAG.splice(n, 1); bagRender(); };
+    pl.onclick = () => { it.q++; bagRender(); };
+    q.append(mi, qb, pl);
+    const rm = document.createElement("button"); rm.className = "bagrm"; rm.textContent = "شيل"; rm.onclick = () => { BAG.splice(n, 1); bagRender(); };
+    r.append(im, nm, q, rm); bagL.appendChild(r);
+  });
+  bagW.href = "https://wa.me/?text=" + encodeURIComponent(bagOrder());
+}
+function bagOpen(on) { document.body.classList.toggle("bagopen", on); }
+function bagAdd(i, n = 1) { const f = BAG.find((x) => x.i === i); if (f) f.q += n; else BAG.push({ i, q: n }); bagRender(); }
+bagRender();
+basket.addEventListener("click", (e) => { e.preventDefault(); bagOpen(!document.body.classList.contains("bagopen")); });
+document.getElementById("bagX").onclick = () => bagOpen(false);
+document.getElementById("bagbd").onclick = () => bagOpen(false);
+addEventListener("keydown", (e) => { if (e.key === "Escape") bagOpen(false); });
+$$(".card").forEach((c, i) => { const a = $(".add", c); if (a) a.addEventListener("click", () => bagAdd(i)); });
+if (buy) buy.addEventListener("click", () => { pack.forEach((p) => { if (p != null) bagAdd(p); }); });
+const capEl = $("#shopCap");
+addEventListener("scroll", () => { if (capEl) capEl.style.opacity = capEl.getBoundingClientRect().bottom < 104 ? "0" : ""; }, { passive: true });
