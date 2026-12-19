@@ -445,8 +445,16 @@ const cardsEl = $("#cards");
 const SPLIT = ["بازوكا<br>٩ قطع", "فلاش<br>السعادة", "جولدن<br>سنايبر", "كومبو<br>دبل", "دويتو<br>٦ قطع"];
 const cardState = FL.map(() => ({ tx: 0, ty: 0, poke: -1e9 }));
 const cards = FL.map((f, i) => {
-  const c = document.createElement("div"); c.className = "card" + (i === shownFl ? " live" : "");
+  const code = "bzk" + String(f.bzk).padStart(3, "0");
+  const c = document.createElement("div"); c.className = "card" + (i === shownFl ? " live" : ""); c.dataset.id = code;
   c.innerHTML = `<div class="nm disp">${SPLIT[i]}</div><div class="prc">${f.pr} ج.م</div><i class="sp"></i><i class="pk"></i><button class="add" aria-label="ضيف ${f.name} للسلة"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>`;
+  const vd = document.createElement("video");
+  vd.className = "vd"; vd.muted = true; vd.defaultMuted = true; vd.loop = true; vd.autoplay = true;
+  vd.playsInline = true; vd.preload = "metadata"; vd.poster = "vid/" + code + ".webp";
+  vd.setAttribute("muted", ""); vd.setAttribute("playsinline", ""); vd.setAttribute("webkit-playsinline", "");
+  vd.setAttribute("aria-hidden", "true"); vd.tabIndex = -1;
+  vd.src = "vid/" + code + ".mp4";
+  c.appendChild(vd);
   const pk = $(".pk", c); spr(pk, f.box, 4);
   c.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
@@ -459,10 +467,24 @@ const cards = FL.map((f, i) => {
   c.addEventListener("pointerdown", () => { c.dataset.down = 1; c.style.scale = ".97"; });
   c.addEventListener("pointerup", () => { delete c.dataset.down; c.style.scale = ""; });
   pk.addEventListener("click", () => poke(i));
-  c.addEventListener("click", (e) => { if (e.target.closest(".add")) return; if (c.classList.contains("live")) poke(i); });
+  c.addEventListener("click", (e) => { if (e.target.closest(".add")) return; location.href = "item.html?id=" + code; });
   $(".add", c).addEventListener("click", (e) => { e.stopPropagation(); flyToCart([pk], 1); });
   cardsEl.appendChild(c); return c;
 });
+/* meal videos: autoplay the ones on screen only, so the page stays light */
+const mealVids = $$(".card .vd");
+if (mealVids.length) {
+  if (RM) mealVids.forEach((v) => { v.autoplay = false; v.removeAttribute("autoplay"); try { v.pause(); } catch (e) {} });
+  else {
+    const vio = new IntersectionObserver((es) => es.forEach((e) => {
+      const v = e.target;
+      if (e.isIntersecting) { if (v.paused) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } }
+      else if (!v.paused) v.pause();
+    }), { threshold: .3 });
+    mealVids.forEach((v) => vio.observe(v));
+    document.addEventListener("visibilitychange", () => { if (document.hidden) mealVids.forEach((v) => v.pause()); });
+  }
+}
 function poke(i) {
   cardState[i].poke = performance.now();
   if (!cards[i].classList.contains("live") && !RM) $(".pk", cards[i]).animate([{ scale: "1 1" }, { scale: "1.06 .93", offset: .3 }, { scale: ".97 1.04", offset: .6 }, { scale: "1 1" }], { duration: 500 });
@@ -564,6 +586,9 @@ function updateNav() {
     const l = links[a]; hl.style.left = l.offsetLeft + "px"; hl.style.width = l.offsetWidth + "px";
   }
   nav.classList.toggle("dark", a === 3); pill.classList.toggle("light", a === 2);
+  const brSec = document.getElementById("branches");
+  const overLight = !!brSec && brSec.getBoundingClientRect().top <= 58 && brSec.getBoundingClientRect().bottom > 58;
+  nav.classList.toggle("light", overLight);
 }
 links.forEach((l) => l.addEventListener("click", (e) => { e.preventDefault(); const t = document.getElementById(l.dataset.s); smoothTo(scrollY + t.getBoundingClientRect().top); }));
 $(".dibs").addEventListener("click", (e) => { e.preventDefault(); smoothTo(scrollY + range.getBoundingClientRect().top); });
@@ -651,7 +676,7 @@ function render(now) {
     if (p3 > 0) {
       if (phone && !phoneScrolled) { phoneScrolled = true; cards[fl].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" }); }
       const pk = $(".pk", cards[fl]).getBoundingClientRect(), cs = cardState[fl];
-      const C = { x: pk.left + pk.width / 2, y: pk.top + pk.height / 2, h: pk.height, rz: 0, ry: Math.round(B.ry / 360) * 360 + cs.tx * 14, rx: -cs.ty * 14, z: 30, op: 1, shadow: .7 };
+      const C = { x: pk.left + pk.width / 2, y: pk.top + pk.height / 2, h: pk.height, rz: 0, ry: Math.round(B.ry / 360) * 360 + cs.tx * 14, rx: -cs.ty * 14, z: 30, op: 0, shadow: .7 };
       st = mix(st, C, eio(p3));
       const [sx, sy] = pokeScale(fl, now); st.sx = lerp(1, sx, eio(p3)); st.sy = lerp(1, sy, eio(p3));
     }
@@ -709,37 +734,37 @@ cartN = BAG.reduce((a, x) => a + x.q, 0); badge.textContent = cartN;
 function saveBag() { try { localStorage.setItem(K_BAG, JSON.stringify(BAG.map((x) => ({ n: x.n, p: x.p, s: x.s, img: x.img, q: x.q })))); } catch (e) {} }
 const bagCSS = document.createElement("style");
 bagCSS.textContent = `
-#bagbd{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:120}
-#bagp{position:fixed;left:0;right:0;bottom:0;z-index:121;background:#FFF6F6;color:#2A0110;border-radius:22px 22px 0 0;
+#bagbd{position:fixed;inset:0;background:rgba(58,1,22,.55);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:120}
+#bagp{position:fixed;left:0;right:0;bottom:0;z-index:121;background:#FFF6F6;color:#3A0116;border-radius:22px 22px 0 0;
  max-height:76svh;display:flex;flex-direction:column;transform:translateY(101%);transition:transform .42s cubic-bezier(.22,1,.36,1);
- box-shadow:0 -18px 60px rgba(0,0,0,.28);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+ box-shadow:0 -18px 60px rgba(58,1,22,.4);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
 body.bagopen #bagbd{opacity:1;pointer-events:auto}
 body.bagopen #bagp{transform:translateY(0)}
-.bagh{display:flex;align-items:center;gap:10px;padding:18px 20px 12px;border-bottom:1px solid rgba(17,17,17,.1)}
-.bagh b{font:700 20px/1 "IBM Plex Sans Arabic",sans-serif}
-.bagh span{background:#2A0110;color:#FECD00;border-radius:999px;font:700 12px/1 "IBM Plex Sans Arabic",sans-serif;padding:5px 9px}
-.bagx{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(17,17,17,.25);background:transparent;
- color:#2A0110;font-size:15px;display:grid;place-items:center;cursor:pointer}
+.bagh{display:flex;align-items:center;gap:10px;padding:18px 20px 12px;border-bottom:1px solid rgba(58,1,22,.12)}
+.bagh b{font:700 20px/1 "IBM Plex Sans Arabic",sans-serif;color:#510120}
+.bagh span{background:#510120;color:#FECD00;border-radius:999px;font:700 12px/1 "IBM Plex Sans Arabic",sans-serif;padding:5px 9px}
+.bagx{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(58,1,22,.22);background:transparent;
+ color:#3A0116;font-size:15px;display:grid;place-items:center;cursor:pointer}
 .bagl{padding:8px 20px;overflow-y:auto;flex:1}
-.bagr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(17,17,17,.08)}
-.bagr img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:12px;flex:none}
-.bagnm{font:600 14.5px/1.3 "IBM Plex Sans Arabic",sans-serif;flex:1}
+.bagr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(58,1,22,.1)}
+.bagr img{width:54px;height:54px;object-fit:contain;background:rgba(255,246,246,.9);border:1px solid rgba(58,1,22,.08);border-radius:12px;flex:none}
+.bagnm{font:600 14.5px/1.3 "IBM Plex Sans Arabic",sans-serif;flex:1;color:#3A0116}
 .bagq{display:flex;align-items:center;gap:8px}
-.bagq button{width:30px;height:30px;border-radius:50%;border:0;background:#2A0110;color:#FECD00;font-size:16px;line-height:1;cursor:pointer}
-.bagq b{font:700 14px/1 "IBM Plex Sans Arabic",sans-serif;min-width:14px;text-align:center}
-.bagrm{border:0;background:transparent;color:#8a8a8a;font-size:12px;cursor:pointer;text-decoration:underline;padding:0 2px}
-.card .sp{position:absolute;inset:0;border-radius:inherit;pointer-events:none;transform:translateZ(3px);opacity:0;transition:opacity .4s;background:radial-gradient(46% 42% at var(--mx,50%) var(--my,32%),rgba(255,240,150,.16),rgba(254,205,0,.05) 45%,transparent 72%)}
+.bagq button{width:30px;height:30px;border-radius:50%;border:0;background:#510120;color:#FECD00;font-size:16px;line-height:1;cursor:pointer}
+.bagq b{font:700 14px/1 "IBM Plex Sans Arabic",sans-serif;min-width:14px;text-align:center;color:#3A0116}
+.bagrm{border:0;background:transparent;color:rgba(58,1,22,.55);font-size:12px;cursor:pointer;text-decoration:underline;padding:0 2px}
+.card .sp{position:absolute;inset:0;border-radius:inherit;pointer-events:none;transform:translateZ(3px);opacity:0;transition:opacity .4s;background:radial-gradient(46% 42% at var(--mx,50%) var(--my,32%),rgba(255,246,246,.14),rgba(254,205,0,.05) 45%,transparent 72%)}
 .card.tilt .sp{opacity:1}
 .card .prc{position:absolute;left:0;right:0;top:calc(100 * var(--w));text-align:center;
  font:700 calc(17 * var(--w))/1 "IBM Plex Sans Arabic",sans-serif;color:#FECD00;opacity:.95;pointer-events:none}
 @media (max-width:819px){.card .prc{top:88px;font-size:14px}}
-.bagpr{display:block;font:500 12px/1.3 "IBM Plex Sans Arabic",sans-serif;color:#6b6b6b;margin-top:3px}
-.bagtot{display:flex;justify-content:space-between;align-items:baseline;font:700 16px/1.2 "IBM Plex Sans Arabic",sans-serif;color:#2A0110}
-.bagtot span{font-size:12.5px;font-weight:400;color:#6b6b6b}
-.bagempty{padding:34px 4px;text-align:center;color:#7a7a7a;font:400 14px/1.5 "IBM Plex Sans Arabic",sans-serif}
-.bagf{padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid rgba(17,17,17,.1);display:flex;flex-direction:column;gap:10px}
-.bagt{font:400 12.5px/1.4 "IBM Plex Sans Arabic",sans-serif;color:#6b6b6b;text-align:center}
-.bagw{display:block;text-align:center;background:#2A0110;color:#FECD00;border-radius:999px;padding:16px;text-decoration:none;
+.bagpr{display:block;font:500 12px/1.3 "IBM Plex Sans Arabic",sans-serif;color:rgba(58,1,22,.62);margin-top:3px}
+.bagtot{display:flex;justify-content:space-between;align-items:baseline;font:700 16px/1.2 "IBM Plex Sans Arabic",sans-serif;color:#510120}
+.bagtot span{font-size:12.5px;font-weight:400;color:rgba(58,1,22,.62)}
+.bagempty{padding:34px 4px;text-align:center;color:rgba(58,1,22,.55);font:400 14px/1.5 "IBM Plex Sans Arabic",sans-serif}
+.bagf{padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid rgba(58,1,22,.12);display:flex;flex-direction:column;gap:10px}
+.bagt{font:400 12.5px/1.4 "IBM Plex Sans Arabic",sans-serif;color:rgba(58,1,22,.62);text-align:center}
+.bagw{display:block;text-align:center;background:#FECD00;color:#3A0116;border-radius:999px;padding:16px;text-decoration:none;
  font:700 15px/1 "IBM Plex Sans Arabic",sans-serif;transition:transform .2s cubic-bezier(.22,1,.36,1)}
 .bagw:active{transform:scale(.975)}
 `;
@@ -807,32 +832,33 @@ try { const raw = localStorage.getItem(K_CO); if (raw) CO = Object.assign(CO, JS
 function saveCO() { try { localStorage.setItem(K_CO, JSON.stringify(CO)); } catch (e) {} }
 const coCSS = document.createElement("style");
 coCSS.textContent = `
-#cobd{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:140}
-#cop{position:fixed;left:0;right:0;bottom:0;z-index:141;background:#FFF6F6;color:#2A0110;border-radius:22px 22px 0 0;
+#cobd{position:fixed;inset:0;background:rgba(58,1,22,.6);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:140}
+#cop{position:fixed;left:0;right:0;bottom:0;z-index:141;background:#FFF6F6;color:#3A0116;border-radius:22px 22px 0 0;
  max-height:92svh;display:flex;flex-direction:column;transform:translateY(101%);transition:transform .42s cubic-bezier(.22,1,.36,1);
- box-shadow:0 -18px 60px rgba(0,0,0,.28);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+ box-shadow:0 -18px 60px rgba(58,1,22,.4);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
 body.coopen #cobd{opacity:1;pointer-events:auto}
 body.coopen #cop{transform:translateY(0)}
-.coh{display:flex;align-items:center;padding:18px 20px 12px;border-bottom:1px solid rgba(17,17,17,.1)}
-.coh b{font:700 20px/1 "IBM Plex Sans Arabic",sans-serif}
-.cox{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(17,17,17,.25);background:transparent;color:#2A0110;font-size:15px;cursor:pointer}
+.coh{display:flex;align-items:center;padding:18px 20px 12px;border-bottom:1px solid rgba(58,1,22,.12)}
+.coh b{font:700 20px/1 "IBM Plex Sans Arabic",sans-serif;color:#510120}
+.cox{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(58,1,22,.22);background:transparent;color:#3A0116;font-size:15px;cursor:pointer}
 .cob{padding:14px 20px 4px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px}
-.col{display:flex;flex-direction:column;gap:6px;font:600 13px/1 "IBM Plex Sans Arabic",sans-serif;color:#333}
-.col input,.col select,.col textarea{border:1.5px solid rgba(17,17,17,.18);background:#fff;border-radius:12px;padding:12px 14px;
- font:500 15px/1.35 "IBM Plex Sans Arabic",sans-serif;color:#2A0110;width:100%;box-sizing:border-box}
+.col{display:flex;flex-direction:column;gap:6px;font:600 13px/1 "IBM Plex Sans Arabic",sans-serif;color:#510120}
+.col input,.col select,.col textarea{border:1.5px solid rgba(58,1,22,.18);background:#fff;border-radius:12px;padding:12px 14px;
+ font:500 15px/1.35 "IBM Plex Sans Arabic",sans-serif;color:#3A0116;width:100%;box-sizing:border-box}
 .col textarea{resize:vertical}
-.col input:focus,.col select:focus,.col textarea:focus{outline:none;border-color:#2A0110}
+.col input::placeholder,.col textarea::placeholder{color:rgba(58,1,22,.4)}
+.col input:focus,.col select:focus,.col textarea:focus{outline:none;border-color:#510120;box-shadow:0 0 0 3px rgba(254,205,0,.35)}
 .comode{display:flex;gap:8px}
-.comode button{flex:1;border:1.5px solid rgba(17,17,17,.18);background:#fff;color:#2A0110;border-radius:12px;padding:12px 8px;
+.comode button{flex:1;border:1.5px solid rgba(58,1,22,.18);background:#fff;color:#3A0116;border-radius:12px;padding:12px 8px;
  font:600 13.5px/1 "IBM Plex Sans Arabic",sans-serif;cursor:pointer;min-height:44px}
-.comode button.on{background:#2A0110;color:#FECD00;border-color:#2A0110}
-.cosum{border-top:1px dashed rgba(17,17,17,.2);padding-top:12px;font:400 13.5px/1.6 "IBM Plex Sans Arabic",sans-serif;color:#333}
-.cosum b{font-weight:700;color:#2A0110}
+.comode button.on{background:#510120;color:#FECD00;border-color:#510120}
+.cosum{border-top:1px dashed rgba(58,1,22,.25);padding-top:12px;font:400 13.5px/1.6 "IBM Plex Sans Arabic",sans-serif;color:rgba(58,1,22,.85)}
+.cosum b{font-weight:700;color:#510120}
 .cosum .sline{display:flex;justify-content:space-between;gap:10px}
-.cosum .stot{display:flex;justify-content:space-between;font:700 16px/1.4 "IBM Plex Sans Arabic",sans-serif;margin-top:8px;color:#2A0110}
-.coerr{color:#b3261e;font:600 12.5px/1.5 "IBM Plex Sans Arabic",sans-serif;min-height:18px}
-.cof{padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(17,17,17,.1)}
-.cobtn{width:100%;border:0;border-radius:999px;background:#2A0110;color:#FECD00;padding:17px;font:700 16px/1 "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.cosum .stot{display:flex;justify-content:space-between;font:700 16px/1.4 "IBM Plex Sans Arabic",sans-serif;margin-top:8px;color:#510120}
+.coerr{color:#9B1B2E;font:600 12.5px/1.5 "IBM Plex Sans Arabic",sans-serif;min-height:18px}
+.cof{padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(58,1,22,.12)}
+.cobtn{width:100%;border:0;border-radius:999px;background:#FECD00;color:#3A0116;padding:17px;font:700 16px/1 "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
 .cobtn:disabled{opacity:.45}
 `;
 document.head.appendChild(coCSS);
@@ -870,7 +896,7 @@ function coSummary() {
 }
 function coOpen(on) {
   document.body.classList.toggle("coopen", on);
-  if (on) { coMode(CO.mode); coSummary(); coErr.textContent = ""; }
+  if (on) { lastId = ""; coMode(CO.mode); coSummary(); coErr.textContent = ""; }
 }
 function coMessage() {
   const b = BRANCHES.find((x) => x.s === CO.branch);
@@ -901,8 +927,40 @@ coSend.addEventListener("click", () => {
   if (!validPhone(CO.phone)) { coErr.textContent = "رقم التليفون لازم يكون ١١ رقم ويبدأ بـ 01."; coP.focus(); return; }
   if (CO.mode === "delivery" && CO.addr.length < 6) { coErr.textContent = "اكتب العنوان بالتفصيل."; coA.focus(); return; }
   coErr.textContent = "";
-  window.open(waURL(), "_blank", "noopener");
+  showDone();
+  try { window.open(waURL(), "_blank", "noopener"); } catch (e) {}
 });
+
+/* ---------- order confirmation ---------- */
+const doneEl = document.createElement("div");
+doneEl.id = "done"; doneEl.setAttribute("aria-hidden", "true");
+document.body.appendChild(doneEl);
+let lastId = "";
+const esc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function newOrderId() {
+  const d = new Date(), p = (n) => String(n).padStart(2, "0");
+  return "BZK-" + p(d.getDate()) + p(d.getMonth() + 1) + "-" + Math.random().toString(36).slice(2, 6).toUpperCase();
+}
+function showDone() {
+  const b = BRANCHES.find((x) => x.s === CO.branch);
+  if (!lastId) lastId = newOrderId();
+  const lines = BAG.map((x) => '<div class="l"><span>' + esc(itemLabel(x)) + ' ×' + x.q + '</span><b>' + (x.p * x.q) + ' ج.م</b></div>').join("");
+  doneEl.innerHTML = '<div class="dncard">'
+    + '<div class="dnck">✓</div><h2>تم تجهيز طلبك</h2>'
+    + '<p class="dnid">رقم الطلب <b>' + lastId + '</b></p>'
+    + '<div class="dnlines">' + lines + '</div>'
+    + '<div class="dntot"><span>الإجمالي</span><b>' + bagTotal() + ' ج.م</b></div>'
+    + '<p class="dnmeta"><b>الفرع:</b> ' + esc(b ? b.n + " — " + (b.d || b.a) : "—")
+    + '<br><b>الاستلام:</b> ' + (CO.mode === "pickup" ? "استلام من الفرع" : "توصيل — " + esc(CO.addr))
+    + '<br><b>الاسم:</b> ' + esc(CO.name) + ' · <span dir="ltr">' + esc(CO.phone) + '</span></p>'
+    + '<p class="dnnote">الإجمالي النهائي ورسوم التوصيل بيتأكدوا مع الفرع على واتساب.</p>'
+    + '<a class="dnwa" href="' + waURL() + '" target="_blank" rel="noopener">افتح واتساب تاني</a>'
+    + '<button class="dnback" type="button">رجوع للموقع</button></div>';
+  document.body.classList.add("doneopen");
+  doneEl.setAttribute("aria-hidden", "false");
+  doneEl.querySelector(".dnback").onclick = () => { document.body.classList.remove("doneopen"); doneEl.setAttribute("aria-hidden", "true"); };
+}
+addEventListener("keydown", (e) => { if (e.key === "Escape" && document.body.classList.contains("doneopen")) { document.body.classList.remove("doneopen"); doneEl.setAttribute("aria-hidden", "true"); } });
 [coB, coN, coP, coA, coNo].forEach((el) => el.addEventListener("input", () => {
   CO.branch = coB.value; CO.name = coN.value.trim(); CO.phone = coP.value.trim(); CO.addr = coA.value.trim(); CO.notes = coNo.value.trim(); saveCO(); coSummary();
 }));

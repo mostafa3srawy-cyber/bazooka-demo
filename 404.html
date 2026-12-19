@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>٤٠٤ — بازوكا فرايد شيكن</title>
+<link rel="icon" type="image/png" href="hd/favicon.png">
+<script>(function(){var p=location.pathname,i=p.indexOf("/bazooka-demo/");var b=i>=0?p.slice(0,i+13):"./";var e=document.createElement("base");e.href=b;document.head.appendChild(e);})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;700;900&family=DM+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@300;400;600;700&display=swap">
+<style>
+:root{--cherry:#510120;--cherry2:#3A0116;--cherry3:#6B0229;--powder:#FFF6F6;--amber:#FECD00}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--cherry)}
+body{min-height:100svh;font-family:"IBM Plex Sans Arabic",system-ui,sans-serif;color:var(--powder);display:flex;flex-direction:column;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+.disp{font-family:Alexandria,sans-serif;font-weight:900;line-height:1.05}
+.hd{display:flex;align-items:center;gap:12px;padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:15px;letter-spacing:.05em}
+.brand img{width:34px;height:34px;border-radius:50%;background:var(--cherry2);padding:3px}
+.hd .menu{margin-inline-start:auto;height:42px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(255,246,246,.35);display:inline-flex;align-items:center;font:600 13px/1 "IBM Plex Sans Arabic",sans-serif}
+main{flex:1;display:grid;place-items:center;padding:10px 18px 40px}
+.wrap{width:100%;max-width:760px;text-align:center}
+.num{font:900 clamp(96px,28vw,180px)/.9 Alexandria,sans-serif;color:var(--amber);letter-spacing:.06em;direction:ltr;text-shadow:0 18px 50px rgba(254,205,0,.18)}
+h1{font-size:clamp(26px,6.6vw,42px);margin:14px 0 8px;color:var(--powder)}
+p.sub{font:400 14.5px/1.75 "IBM Plex Sans Arabic",sans-serif;color:rgba(255,246,246,.72);max-width:46ch;margin:0 auto 20px}
+.btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.b1{background:var(--amber);color:var(--cherry2);border-radius:999px;padding:16px 26px;font:700 15px/1 "IBM Plex Sans Arabic",sans-serif;min-width:170px;text-align:center}
+.b2{border:1.5px solid rgba(255,246,246,.32);border-radius:999px;padding:16px 26px;font:600 15px/1 "IBM Plex Sans Arabic",sans-serif;min-width:150px;text-align:center}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:34px}
+@media (max-width:560px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mc{display:block;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#6B0229,#510120 55%,#3A0116);padding:9px 9px 11px;box-shadow:0 0 0 1px rgba(255,246,246,.07) inset}
+.mc img{width:100%;aspect-ratio:1/1;object-fit:contain;padding:6%}
+.mc b{display:block;font:700 12.5px/1.35 "IBM Plex Sans Arabic",sans-serif;color:var(--powder);text-align:start}
+.mc span{display:block;margin-top:3px;font:700 12px/1 "DM Mono",monospace;color:var(--amber);text-align:start}
+.foot{padding:0 18px calc(24px + env(safe-area-inset-bottom));text-align:center;font:400 11.5px/1.7 "IBM Plex Sans Arabic",sans-serif;color:rgba(255,246,246,.5)}
+.foot a{color:var(--amber)}
+</style>
+</head>
+<body>
+<header class="hd">
+ <a class="brand" href="index.html"><img src="hd/bazooka-mark.webp" alt="بازوكا"><span>بازوكا</span></a>
+ <a class="menu" href="menu.html">المنيو</a>
+</header>
+<main>
+ <div class="wrap">
+  <div class="num">404</div>
+  <h1 class="disp">الصفحة دي مش موجودة</h1>
+  <p class="sub">اللينك قديم أو مكتوب غلط. المنيو الكامل فيه ١٢٨ صنف في ٩ أقسام، والكومبوهات الخمسة على الرئيسية.</p>
+  <div class="btns"><a class="b1" href="index.html">الرئيسية</a><a class="b2" href="menu.html">افتح المنيو</a></div>
+  <div class="row" id="row"></div>
+ </div>
+</main>
+<div class="foot">الخط الساخن <a href="tel:16455" dir="ltr">16455</a> · توصيل ١١ص–٣ص · الأسعار من المنيو الرسمي</div>
+<script src="products.js?v=244"></script>
+<script>
+(function(){
+  var row=document.getElementById("row"); if(!row||!window.BZK_PRODUCTS) return;
+  var ARN=function(n){return Number(n).toLocaleString("ar-EG")};
+  row.innerHTML=window.BZK_PRODUCTS.slice(0,4).map(function(p){
+    return '<a class="mc" href="item.html?id='+p.id+'"><img src="'+p.img+'" alt="'+p.name+'"><b>'+p.name+'</b><span>'+ARN(p.price)+' ج.م</span></a>';
+  }).join("");
+})();
+</script>
+</body>
+</html>
