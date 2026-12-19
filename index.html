@@ -244,6 +244,39 @@ nav.dark .mark img{filter:none}
 .mark img{width:100%;height:100%;object-fit:contain;display:block}
 #stamp .lockdisc{background:#111;border-radius:calc(26 * var(--u));padding:calc(22 * var(--u)) calc(26 * var(--u));display:flex;align-items:center}
 
+
+#branches{background:#FFFCF0;color:#111;padding:calc(56 * var(--w)) 0 calc(44 * var(--w));position:relative;z-index:6;scroll-margin-top:86px}
+.brwrap{max-width:980px;margin:0 auto;padding:0 calc(20 * var(--w))}
+.brh{font-family:Alexandria,sans-serif;font-weight:900;font-size:calc(52 * var(--w));line-height:1.1;margin:0 0 6px}
+.brcap{font:400 max(13px,calc(15 * var(--w)))/1.5 "IBM Plex Sans Arabic",sans-serif;color:#555;margin:0 0 18px}
+.brsearch input{width:100%;box-sizing:border-box;border:1.5px solid rgba(17,17,17,.2);background:#fff;border-radius:14px;padding:14px 16px;
+ font:500 max(14px,calc(15 * var(--w)))/1 "IBM Plex Sans Arabic",sans-serif;color:#111}
+.brsearch input:focus{outline:none;border-color:#111}
+.brlist{margin-top:16px;display:grid;gap:10px;max-height:min(58vh,520px);overflow-y:auto;padding-inline-end:4px}
+@media(min-width:900px){.brlist{grid-template-columns:1fr 1fr}}
+.brrow{display:flex;align-items:center;gap:12px;border:1.5px solid rgba(17,17,17,.14);border-radius:14px;padding:12px 14px;background:#fff}
+.brrow .bri{flex:1;min-width:0}
+.brrow b{display:block;font:700 max(14px,calc(15 * var(--w)))/1.3 "IBM Plex Sans Arabic",sans-serif}
+.brrow span{display:block;font:400 max(12px,calc(12.5 * var(--w)))/1.45 "IBM Plex Sans Arabic",sans-serif;color:#666;margin-top:3px;overflow-wrap:anywhere}
+.brpick{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:0;border-radius:999px;background:#111;color:#FFEA0B;font:700 13px/1.5 "IBM Plex Sans Arabic",sans-serif;padding:9px 16px;cursor:pointer;min-height:40px;min-width:76px;text-align:center}
+.brrow.on{border-color:#111;box-shadow:0 0 0 2px #FFEA0B inset}
+.brrow.on .brpick{background:#FFEA0B;color:#111}
+.brnote{margin-top:16px;font:400 max(12px,calc(12.5 * var(--w)))/1.6 "IBM Plex Sans Arabic",sans-serif;color:#666}
+.brnote a{color:#111}
+#foot .ftel{color:#FFEA0B;text-decoration:none;font-weight:700}
+@media (max-width:819px){
+ #branches{padding:86px 0 calc(54px + 72px);scroll-margin-top:76px}
+ .brwrap{padding:0 20px}
+ .brh{font-size:42px;line-height:1.15}
+ .brcap{font-size:14.5px;margin-bottom:14px}
+ .brsearch input{font-size:15px;padding:14px 15px}
+ .brlist{margin-top:14px;max-height:min(62vh,560px);gap:9px}
+ .brrow{padding:12px 13px;gap:10px}
+ .brrow b{font-size:15.5px;line-height:1.35}
+ .brrow span{font-size:12.5px;line-height:1.5;margin-top:4px}
+ .brpick{font-size:13.5px;padding:10px 16px;min-height:44px;min-width:80px}
+ .brnote{font-size:12.5px;margin-top:14px}
+}
 </style>
 </head>
 <body class="locked">
@@ -324,16 +357,24 @@ nav.dark .mark img{filter:none}
  </div>
  <div class="storm" id="storm"></div>
 </div>
-<script type="module" src="app.js?v=218"></script>
+<script type="module" src="app.js?v=220"></script>
 
+<section id="branches" aria-label="فروع بازوكا">
+ <div class="brwrap">
+  <h2 class="brh">فروعنا</h2>
+  <p class="brcap">٦٥ فرع. اختار فرعك، والطلب بيتبعت للفرع اللي تختاره.</p>
+  <div class="brsearch"><input id="brq" type="search" placeholder="دور على فرعك — مثلاً المعادي أو سموحة" aria-label="ابحث عن فرع"></div>
+  <div class="brlist" id="brList"></div>
+  <div class="brnote">مواعيد العمل ورسوم التوصيل والحد الأدنى بيتأكدوا مع الفرع على واتساب. الخط الساخن <a href="tel:16455" dir="ltr">16455</a>.</div>
+ </div>
+</section>
 <footer id="foot">
  <div class="fwrap">
   <div class="fbrand"><img src="hd/bazooka-logo-ar.png" alt="بازوكا فرايد شيكن"></div>
   <div class="fmeta">
    <div class="fline"><b>بازوكا فرايد شيكن</b></div>
-   <div class="fline">خط ساخن <b dir="ltr">16455</b> · توصيل ١١ص–٣ص</div>
+   <div class="fline">خط ساخن <a class="ftel" href="tel:16455" dir="ltr">16455</a> · توصيل ١١ص–٣ص</div>
    <div class="fline">الأسعار من المنيو الرسمي على <span dir="ltr">bazookaegy.com</span> — آخر تحديث ١٩ ديسمبر ٢٠٢٦</div>
-   <div class="fline fwait">رقم واتساب الطلبات لسه مش متحدد — الزرار بيفتح واتساب على اختيار المحادثة.</div>
   </div>
  </div>
 </footer>

@@ -12,6 +12,80 @@ const FL = [
   { name: "كومبو دبل", bzk: 128, pr: 250, box: [1661, 145, 402, 849], col: "#FDDC0A", bit: 3, ing: "ساندوتش دبل تشيكن أو بيف، فرايز وسط، مشروب." },
   { name: "دويتو ٢ (٦ قطع)", bzk: 136, pr: 340, box: [2184, 145, 403, 849], col: "#FAC600", bit: 4, ing: "٦ قطع دجاج، ٢ خبز، ٢ كول سلو." },
 ];
+/* ---------- shop config: the one place to change the order number ---------- */
+const SHOP = {
+  // ← رقم واتساب الطلبات: بالصيغة الدولية بدون + (مثال 201012345678). اتركه فاضي ورسالة الطلب هتفتح واتساب على اختيار المحادثة.
+  whatsapp: "",
+  hotline: "16455"
+};
+/* الفروع الرسمية من bazookaegy.com/ar/our_branches (٦٥ فرع) */
+const BRANCHES = [
+  {s:"bazooka-el-hijaz", n:"الحجاز", a:"مصر الجديدة(ميدان الحجاز)", d:"١٦٥ ش النزهة (سانت فاتيما)"},
+  {s:"bazooka-faisal", n:"فيصل", a:"الجيزة (فيصل)", d:"12 King Faisal St"},
+  {s:"bazooka-fifth-settlement", n:"التجمع الخامس", a:"التجمع الخامس ( التسعين الشمالي )", d:"Chill Out Meador North 90th"},
+  {s:"bazooka-nasr-city-makram-ebied", n:"مدينة نصر (مكرم عبيد)", a:"مدينه نصر (مكرم عبيد)", d:"20 شارع سمير عبدالرؤوف - امتداد مكرم عبيد"},
+  {s:"bazooka-shoubra", n:"شبرا", a:"شبرا", d:"104ش شبرا امام محطه مترو روض الفرج"},
+  {s:"bazooka-el-shiekh-zayed", n:"الشيخ زايد", a:"الجيزة (الشيخ زايد)", d:"شل اوت الخمايل"},
+  {s:"bazooka-el-mokatam", n:"المقطم", a:"المقطم", d:"شارع 9 المقطم امام بنك عودة"},
+  {s:"bazooka-el-haram", n:"الهرم", a:"الجيزة (الهرم)", d:"234 الهرم بجوار سنترال الهرم"},
+  {s:"bazooka-alexandria-el-raml", n:"الاسكندرية (الرمل)", a:"الاسكندرية(محطه الرمل)", d:"محطة الرمل بجوار كافية اتنيوس"},
+  {s:"bazooka-el-mohandseen", n:"المهندسين", a:"الجيزة (المهندسين)", d:"28شارع سوريا بجوار توينكي امام دانكن دونتس المهندسين"},
+  {s:"bazooka-maadi-9-street", n:"المعادى شارع 9", a:"معادى ش 9", d:"شارع 9 أمام محطة ثكنات المعادي"},
+  {s:"bazooka-el-rehab", n:"الرحاب", a:"الرحاب دليفري 1", d:"افينيو مول الرحاب بجوار ستار باكس"},
+  {s:"bazooka-el-manial", n:"المنيل", a:"الجيزة (المنيل)", d:"47 شارع المنيل"},
+  {s:"bazooka-saraya-el-quba", n:"سرايا القبة", a:"مصر الجديدة(سراى القبه)", d:"منتزه الطاهرة بجوار سنترال القبه - محطه مترو سراي القبه"},
+  {s:"bazooka-mansoura-1", n:"المنصورة 1", a:"منصورة(الجيش)", d:"شارع الجيش أمام استاد المنصوره شيل اوت"},
+  {s:"bazooka-roxy", n:"روكسي", a:"مصر الجديدة (روكسي )", d:"ميدان الخليفة المأمون - chill out - روكسي"},
+  {s:"bazooka-el-obour", n:"العبور", a:"العبور", d:"golf cite"},
+  {s:"bazooka-october-el-husary", n:"اكتوبر الحصري", a:"الجيزة ( اكتوبر الحصري )", d:"مول زمزم بجوار اتصالات ميدان الحصرى امام مكتبه 6اكتوبر"},
+  {s:"bazooka-el-dokki", n:"الدقي", a:"الجيزة (دقى )", d:"ش وزارة الزراعة تشيل اوت الدقي"},
+  {s:"bazooka-hadayek-al-ahram", n:"حدائق الاهرام", a:"الجيزة (حدايق الاهرام)", d:"بنزينه chill out حدائق الاهرام بعد البوابه ال ٤ طريق الواحات"},
+  {s:"bazooka-asyut", n:"اسيوط", a:"اسيوط", d:"شارع الجمهورية برج المروه بجوار التجنيد"},
+  {s:"bazooka-alexandria-asafra", n:"الاسكندرية (العصافرة)", a:"الاسكندرية(عصافرة)", d:"كورنيش الاسكندرية- بجوار فندق ريچنسى"},
+  {s:"bazooka-sheraton", n:"شيراتون", a:"مصر الجديدة(شيراتون)", d:"الكلية الحربيه chill out بنزينه"},
+  {s:"bazooka-helwan", n:"حلوان", a:"حلوان.", d:"شارع راغب امام خير زمان"},
+  {s:"bazooka-down-town", n:"وسط البلد", a:"طلعت حرب.", d:"مول طلعت حرب - شارع طلعت حرب وسط البلد - قسم قصر النيل - محافظة القاهرة"},
+  {s:"bazooka-zagazig", n:"الزقازيق", a:"الزقازيق", d:"برج النور الطبي-اخر شارع طلبه عويضه-بجوار هايبر ابو السعود"},
+  {s:"bazooka-the-first-settlement", n:"التجمع الاول", a:"التجمع الاول", d:"Chill out Police Academy intersection of Sadat Axis with Mostafa Kamel"},
+  {s:"bazooka-el-sherouk", n:"الشروق", a:"الشروق", d:"بازوكا مدينة الشروق اوريوم مول بجوار محطة شل اوت واما الجامعه الفرنسية وبجوار مدارس النيل الدوليه"},
+  {s:"bazooka-mansoura-2", n:"المنصورة 2", a:"منصورة(الجامعه)", d:"شارع الجمهورية /امام مركز طب وجراحة العيون / جامعة المنصورة"},
+  {s:"bazooka-ismailia", n:"الاسماعليه", a:"الاسماعليه", d:"201 ش الحرية امام مكتب البريد الرئيسي"},
+  {s:"bazooka-alexandria-smouha", n:"الاسكندرية (سموحة)", a:"الاسكندرية(سموحة)", d:"ابراج القطن شارع 14 مايو امام بوابة نادى الجياد، بجوار مديرية الامن"},
+  {s:"bazooka-suez", n:"السويس", a:".السويس.", d:"السويس *٣٥ شارع الجيش بجوار بنك القاهره"},
+  {s:"bazooka-alexandria-al-iqbal", n:"الاسكندرية (الاقبال)", a:"الاسكندرية (لوران)", d:"شارع الإقبال بجوار بنك الاسكندريه"},
+  {s:"bazooka-abbas-el-akkad", n:"عباس عقاد", a:"مدينه نصر(عباس العقاد)", d:"17 عباس العقاد"},
+  {s:"bazooka-the-tenth-district", n:"الحي العاشر", a:"مدينه نصر (الحي العاشر )", d:"الحي العاشر بنزينة شيل أوت بجوار موقف العاشر القديم"},
+  {s:"bazooka-nasr-city-tayran", n:"مدينه نصر الطيران", a:"مدينه نصر (طيران)", d:"شارع عبد الله العربى امتداد الطيران تقاطع الطيران مع مصطفى النحاس بنزينة شل اوت الطيران"},
+  {s:"bazooka-madinaty", n:"مدينه مدينتي", a:"مدينتى", d:"مدينتي - داخل ساوث بارك، المطافئ، طريق طلعت مصطفى، ثاني القاهرة الجديدة، محافظة القاهرة"},
+  {s:"bazooka-dahshur", n:"دهشور", a:"الجيزة (وصله دهشور)", d:"الممشى السياحى وصلة دهشور مدخل زايد 4 - مول زايد جت"},
+  {s:"bazooka-golden-square", n:"جولدن اسكوير", a:"التجمع الخامس(جولدن سكوير)", d:"مول جولدن سكوير بجانب نادي رويال الرياضي"},
+  {s:"bazooka-maadi-zahraa", n:"زهراء المعادي", a:"معادى زهراء", d:"شارع الخمسين بداخل بنزينه توتال"},
+  {s:"bazooka-tanta", n:"طنطا", a:"طنطا", d:"42شارع البحر اسفل مبني دلتا سيتي مول /بجوار بنك Qnb"},
+  {s:"bazooka-silver-star", n:"سيلفر ستار", a:"التجمع الخامس(سيلفر ستار)", d:"مول تاون سكوير بجوار مول سلفر ستار واما محطه موبيل"},
+  {s:"bazooka-almahalah-alkubraa", n:"المحله الكبرى", a:"المحله الكبري", d:"شارع محب مول الشيشيني"},
+  {s:"bazooka-hadayek-al-ahram-2", n:"حدائق الاهرام 2", a:"الجيزة (حدايق الاهرام 2)", d:"البوابة التانيه الجديدة اهرام مول امام نادى حدائق الاهرام"},
+  {s:"bazooka-giza-faisal-almatbaea", n:"الجيزة (فيصل المطبعه)", a:"الجيزة (فيصل المطبعه)", d:"277 الملك فيصل محطه المطبعة بجانب كشري التحرير"},
+  {s:"bazooka-shebin-el-kom", n:"شبين الكوم", a:"شبين اكوم", d:"برج مكانى 3 شارع صبرى ابو علم بجوار قاعه سونستا امام سبيس مول"},
+  {s:"bazooka-al-rehab-chillout", n:"الرحاب شيل اوت", a:"الرحاب شيل اوت دليفري 1", d:"شيل اوت الرحاب محور محمد نجيب مع يوسف السباعى"},
+  {s:"bazooka-alghardaquh", n:"الغردقه", a:"الغردقه", d:"ش الشيراتون بعد سنترال الغردقه السياحي اما فندق سي جل"},
+  {s:"bazooka-ain-shams", n:"عين شمس", a:"عين شمس.", d:"99 شارع عين شمس بجوار التوحيد والنور - النعام"},
+  {s:"bazooka-misr-w-alsuwdan", n:"مصر والسودان", a:"مصر الجديدة(مصر والسودان)", d:"84 شارع مصر والسودان داخل بنزينة التعاون حدائق القبة"},
+  {s:"bazooka-marina", n:"مارينا", a:"مارينا", d:"مارينا 4 الفود كورت"},
+  {s:"bazooka-imbaba", n:"امبابه", a:"امبابه", d:"شارع الوحدة امام مستشفى زمزم"},
+  {s:"bazooka-alalfii", n:"الألفي", a:"وسط البلد (الألفي)", d:"3شارع الألفي --وسط البلد"},
+  {s:"bazooka-alminya", n:"المنيا", a:"المنيا", d:"سور نادي المنيا الرياضي كورنيش النيل بجوار أسماك الخليل"},
+  {s:"bazooka-kafr-el-sheikh", n:"كفر الشيخ", a:"كفر الشيخ", d:"مول داون تاون امام كليه الطب البيطرى طريق مبارك"},
+  {s:"bazooka-el-obour2", n:"العبور 2", a:"العبور 2 دليفري", d:"تقاطع محور العبور مع محور السادات سور نادى العبور الرياضى"},
+  {s:"bazooka-10th-of-ramadan", n:"العاشر من رمضان", a:"العاشر من رمضان", d:"شيل أوت الحي السابع أمام سنترال المصرية للاتصالات"},
+  {s:"bazooka-banha", n:"بنها", a:"بنها", d:"بنها ـ حي الفلل بالعقار رقم / 16 شارع كورنيش النيل ( حسني مبارك ) بجوار مبني المحافظة ـ بنها الجديده"},
+  {s:"bazooka-el-korba-heliopolis", n:"مصر الجديدة - الكوربة", a:"El Korba", d:"31 Al Ahram Street - Heliopolis"},
+  {s:"bazooka-damietta-el-gadeeda", n:"دمياط الجديده", a:"دمياط الجديده", d:"شارع البشبيشي"},
+  {s:"bazooka-el-shorouk-2", n:"الشروق ٢", a:"EL shrouk 2", d:"الشروق شارع جمال عبد الناصر بجوار بنزينة بترومين و ملاهي نيو سندباد"},
+  {s:"bazooka-october-vodafone-square", n:"اكتوبر (ميدان فودافون)", a:"October (Vodafone Square)", d:"اكتوبر ميدان فودفون بجوار محلات رسلان"},
+  {s:"bazooka-badr-city", n:"مدينة بدر", a:"مدينة بدر", d:"مول داون تاون ميدان الحرية طريق سعد زغلول - بالقرب من دار مصر"},
+  {s:"bazooka-maadi-nasr-street", n:"المعادى شارع النصر", a:"المعادى شارع النصر", d:"شارع النصر المعادي بجانب قبانى للاثاث"},
+  {s:"bazooka-hadayek-october", n:"حدائق اكتوبر", a:"Giza-(Hadayek October)", d:"شارع زويل الرئيسي مول جي يارد بجوار مول أبو طالب"},
+];
 const REALIMG = ["hd/p1.webp?v=215","hd/p2.webp?v=215","hd/p3.webp?v=215","hd/p4.webp?v=215","hd/p5.webp?v=215"];
 const BITS = [[650, 1090, 340, 305], [110, 1125, 280, 255], [1175, 1110, 320, 285], [1680, 1085, 380, 305], [2280, 1095, 250, 295]];
 const BH = (849 + 8) / (403 + 8);
@@ -624,6 +698,10 @@ setTimeout(() => {
 
 /* ---------- bag drawer ---------- */
 const BAG = [];
+const K_BAG = "bzk_bag_v1", K_CO = "bzk_co_v1";
+try { const raw = localStorage.getItem(K_BAG); if (raw) { JSON.parse(raw).forEach((x) => { if (FL[x.i] && x.q > 0) BAG.push({ i: x.i, q: Math.min(99, x.q | 0) }); }); } } catch (e) {}
+cartN = BAG.reduce((a, x) => a + x.q, 0); badge.textContent = cartN;
+function saveBag() { try { localStorage.setItem(K_BAG, JSON.stringify(BAG.map((x) => ({ i: x.i, q: x.q })))); } catch (e) {} }
 const bagCSS = document.createElement("style");
 bagCSS.textContent = `
 #bagbd{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:120}
@@ -663,7 +741,7 @@ const bagWrap = document.createElement("div");
 bagWrap.innerHTML = '<div id="bagbd"></div><div id="bagp" role="dialog" aria-modal="true" aria-label="السلة">'
  + '<div class="bagh"><b>السلة</b><span id="bagN">0</span><button class="bagx" id="bagX" aria-label="إغلاق">✕</button></div>'
  + '<div class="bagl" id="bagL"></div>'
- + '<div class="bagf"><div class="bagtot" id="bagT"></div><div class="bagt">الإجمالي النهائي بيتأكد على واتساب مع الفرع.</div><a class="bagw" id="bagW" href="#" target="_blank" rel="noopener">اطلب على واتساب</a></div>'
+ + '<div class="bagf"><div class="bagtot" id="bagT"></div><div class="bagt">الإجمالي النهائي بيتأكد على واتساب مع الفرع.</div><a class="bagw" id="bagW" href="#" target="_blank" rel="noopener">كمّل الطلب</a></div>'
  + '</div>';
 document.body.appendChild(bagWrap);
 const bagL = document.getElementById("bagL"), bagN = document.getElementById("bagN"), bagW = document.getElementById("bagW");
@@ -694,7 +772,7 @@ function bagRender() {
     const rm = document.createElement("button"); rm.className = "bagrm"; rm.textContent = "شيل"; rm.onclick = () => { BAG.splice(n, 1); bagRender(); };
     r.append(im, nm, q, rm); bagL.appendChild(r);
   });
-  bagW.href = "https://wa.me/?text=" + encodeURIComponent(bagOrder());
+  bagW.href = "#"; saveBag();
 }
 function bagOpen(on) { document.body.classList.toggle("bagopen", on); }
 function bagAdd(i, n = 1) { const f = BAG.find((x) => x.i === i); if (f) f.q += n; else BAG.push({ i, q: n }); bagRender(); }
@@ -707,3 +785,133 @@ $$(".card").forEach((c, i) => { const a = $(".add", c); if (a) a.addEventListene
 if (buy) buy.addEventListener("click", () => { pack.forEach((p) => { if (p != null) bagAdd(p); }); });
 const capEl = $("#shopCap");
 addEventListener("scroll", () => { if (capEl) capEl.style.opacity = capEl.getBoundingClientRect().bottom < 104 ? "0" : ""; }, { passive: true });
+
+/* ---------- checkout ---------- */
+let CO = { branch: "", mode: "delivery", name: "", phone: "", addr: "", notes: "" };
+try { const raw = localStorage.getItem(K_CO); if (raw) CO = Object.assign(CO, JSON.parse(raw)); } catch (e) {}
+function saveCO() { try { localStorage.setItem(K_CO, JSON.stringify(CO)); } catch (e) {} }
+const coCSS = document.createElement("style");
+coCSS.textContent = `
+#cobd{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:140}
+#cop{position:fixed;left:0;right:0;bottom:0;z-index:141;background:#FFFCF0;color:#111;border-radius:22px 22px 0 0;
+ max-height:92svh;display:flex;flex-direction:column;transform:translateY(101%);transition:transform .42s cubic-bezier(.22,1,.36,1);
+ box-shadow:0 -18px 60px rgba(0,0,0,.28);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
+body.coopen #cobd{opacity:1;pointer-events:auto}
+body.coopen #cop{transform:translateY(0)}
+.coh{display:flex;align-items:center;padding:18px 20px 12px;border-bottom:1px solid rgba(17,17,17,.1)}
+.coh b{font:700 20px/1 "IBM Plex Sans Arabic",sans-serif}
+.cox{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(17,17,17,.25);background:transparent;color:#111;font-size:15px;cursor:pointer}
+.cob{padding:14px 20px 4px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px}
+.col{display:flex;flex-direction:column;gap:6px;font:600 13px/1 "IBM Plex Sans Arabic",sans-serif;color:#333}
+.col input,.col select,.col textarea{border:1.5px solid rgba(17,17,17,.18);background:#fff;border-radius:12px;padding:12px 14px;
+ font:500 15px/1.35 "IBM Plex Sans Arabic",sans-serif;color:#111;width:100%;box-sizing:border-box}
+.col textarea{resize:vertical}
+.col input:focus,.col select:focus,.col textarea:focus{outline:none;border-color:#111}
+.comode{display:flex;gap:8px}
+.comode button{flex:1;border:1.5px solid rgba(17,17,17,.18);background:#fff;color:#111;border-radius:12px;padding:12px 8px;
+ font:600 13.5px/1 "IBM Plex Sans Arabic",sans-serif;cursor:pointer;min-height:44px}
+.comode button.on{background:#111;color:#FFEA0B;border-color:#111}
+.cosum{border-top:1px dashed rgba(17,17,17,.2);padding-top:12px;font:400 13.5px/1.6 "IBM Plex Sans Arabic",sans-serif;color:#333}
+.cosum b{font-weight:700;color:#111}
+.cosum .sline{display:flex;justify-content:space-between;gap:10px}
+.cosum .stot{display:flex;justify-content:space-between;font:700 16px/1.4 "IBM Plex Sans Arabic",sans-serif;margin-top:8px;color:#111}
+.coerr{color:#b3261e;font:600 12.5px/1.5 "IBM Plex Sans Arabic",sans-serif;min-height:18px}
+.cof{padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(17,17,17,.1)}
+.cobtn{width:100%;border:0;border-radius:999px;background:#111;color:#FFEA0B;padding:17px;font:700 16px/1 "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.cobtn:disabled{opacity:.45}
+`;
+document.head.appendChild(coCSS);
+const coWrap = document.createElement("div");
+coWrap.innerHTML = '<div id="cobd"></div><div id="cop" role="dialog" aria-modal="true" aria-label="إتمام الطلب">'
+ + '<div class="coh"><b>إتمام الطلب</b><button class="cox" id="coX" aria-label="إغلاق">✕</button></div>'
+ + '<div class="cob">'
+ + '<label class="col">الفرع<select id="coBranch"></select></label>'
+ + '<div class="comode"><button type="button" data-m="delivery" class="on">توصيل</button><button type="button" data-m="pickup">استلام من الفرع</button></div>'
+ + '<label class="col">الاسم<input id="coName" type="text" autocomplete="name" placeholder="اسمك"></label>'
+ + '<label class="col">التليفون<input id="coPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx"></label>'
+ + '<label class="col" id="coAddrWrap">العنوان<textarea id="coAddr" rows="2" placeholder="المنطقة، الشارع، رقم العمارة، الدور"></textarea></label>'
+ + '<label class="col">ملاحظات (اختياري)<textarea id="coNotes" rows="2" placeholder="مثلاً: من غير بصل، أو جرس العمارة"></textarea></label>'
+ + '<div class="cosum" id="coSum"></div><div class="coerr" id="coErr"></div></div>'
+ + '<div class="cof"><button id="coSend" class="cobtn">ابعت الطلب على واتساب</button></div></div>';
+document.body.appendChild(coWrap);
+
+const coB = document.getElementById("coBranch"), coN = document.getElementById("coName"),
+      coP = document.getElementById("coPhone"), coA = document.getElementById("coAddr"),
+      coNo = document.getElementById("coNotes"), coSum = document.getElementById("coSum"),
+      coErr = document.getElementById("coErr"), coSend = document.getElementById("coSend"),
+      coAW = document.getElementById("coAddrWrap");
+BRANCHES.slice().sort((a, b) => a.n.localeCompare(b.n, "ar")).forEach((b) => {
+  const o = document.createElement("option"); o.value = b.s; o.textContent = b.n + " — " + (b.d || b.a); coB.appendChild(o);
+});
+coB.value = CO.branch || ""; coN.value = CO.name || ""; coP.value = CO.phone || ""; coA.value = CO.addr || ""; coNo.value = CO.notes || "";
+function coMode(m) { CO.mode = m; document.querySelectorAll(".comode button").forEach((x) => x.classList.toggle("on", x.dataset.m === m)); coAW.style.display = m === "pickup" ? "none" : ""; saveCO(); }
+document.querySelectorAll(".comode button").forEach((b) => b.addEventListener("click", () => coMode(b.dataset.m)));
+function coSummary() {
+  if (!BAG.length) { coSum.innerHTML = '<span style="color:#7a7a7a">السلة فاضية.</span>'; coSend.disabled = true; return; }
+  coSend.disabled = false;
+  const lines = BAG.map((x) => '<div class="sline"><span>' + FL[x.i].name + ' ×' + x.q + '</span><b>' + (FL[x.i].pr * x.q) + ' ج.م</b></div>').join("");
+  coSum.innerHTML = lines + '<div class="stot"><span>الإجمالي</span><b>' + bagTotal() + ' ج.م</b></div>'
+    + (CO.mode === "delivery" ? '<div class="sline" style="color:#7a7a7a;margin-top:6px"><span>رسوم التوصيل</span><span>بتتأكد مع الفرع</span></div>' : "");
+}
+function coOpen(on) {
+  document.body.classList.toggle("coopen", on);
+  if (on) { coMode(CO.mode); coSummary(); coErr.textContent = ""; }
+}
+function coMessage() {
+  const b = BRANCHES.find((x) => x.s === CO.branch);
+  const lines = BAG.map((x) => "• " + FL[x.i].name + " ×" + x.q + " = " + (FL[x.i].pr * x.q) + " ج.م").join("\n");
+  let t = "طلب من موقع بازوكا\n";
+  t += "الفرع: " + (b ? b.n + " — " + (b.d || b.a) : "غير محدد") + "\n";
+  t += "الاستلام: " + (CO.mode === "pickup" ? "استلام من الفرع" : "توصيل") + "\n";
+  t += "الاسم: " + CO.name + "\n";
+  t += "التليفون: " + CO.phone + "\n";
+  if (CO.mode === "delivery") t += "العنوان: " + CO.addr + "\n";
+  t += "\nالأصناف:\n" + lines + "\n\nالإجمالي: " + bagTotal() + " ج.م";
+  if (CO.mode === "delivery") t += "\nرسوم التوصيل: بتتأكد مع الفرع";
+  if (CO.notes) t += "\nملاحظات: " + CO.notes;
+  return t;
+}
+function waURL() {
+  const n = (SHOP.whatsapp || "").replace(/[^0-9]/g, "");
+  const t = encodeURIComponent(coMessage());
+  return n ? "https://wa.me/" + n + "?text=" + t : "https://wa.me/?text=" + t;
+}
+function validPhone(v) { const d = (v || "").replace(/[^0-9]/g, ""); return /^01[0-9]{9}$/.test(d) || /^201[0-9]{9}$/.test(d); }
+coSend.addEventListener("click", () => {
+  CO.branch = coB.value; CO.name = coN.value.trim(); CO.phone = coP.value.trim(); CO.addr = coA.value.trim(); CO.notes = coNo.value.trim();
+  saveCO();
+  if (!BAG.length) { coErr.textContent = "السلة فاضية."; return; }
+  if (!CO.branch) { coErr.textContent = "اختار الفرع."; coB.focus(); return; }
+  if (CO.name.length < 2) { coErr.textContent = "اكتب الاسم."; coN.focus(); return; }
+  if (!validPhone(CO.phone)) { coErr.textContent = "رقم التليفون لازم يكون ١١ رقم ويبدأ بـ 01."; coP.focus(); return; }
+  if (CO.mode === "delivery" && CO.addr.length < 6) { coErr.textContent = "اكتب العنوان بالتفصيل."; coA.focus(); return; }
+  coErr.textContent = "";
+  window.open(waURL(), "_blank", "noopener");
+});
+[coB, coN, coP, coA, coNo].forEach((el) => el.addEventListener("input", () => {
+  CO.branch = coB.value; CO.name = coN.value.trim(); CO.phone = coP.value.trim(); CO.addr = coA.value.trim(); CO.notes = coNo.value.trim(); saveCO(); coSummary();
+}));
+document.getElementById("coX").onclick = () => coOpen(false);
+document.getElementById("cobd").onclick = () => coOpen(false);
+bagW.addEventListener("click", (e) => { e.preventDefault(); bagOpen(false); coOpen(true); });
+$$(".card .add").forEach((a) => a.addEventListener("click", () => { if (document.body.classList.contains("coopen")) coSummary(); }));
+
+/* ---------- branches block ---------- */
+const brList = document.getElementById("brList"), brq = document.getElementById("brq");
+function brRender() {
+  if (!brList) return;
+  const q = (brq.value || "").trim();
+  const rows = BRANCHES.filter((b) => !q || (b.n + " " + b.a + " " + b.d).includes(q));
+  brList.innerHTML = "";
+  if (!rows.length) { brList.innerHTML = '<div style="padding:18px;color:#777;font:400 14px/1.5 \'IBM Plex Sans Arabic\',sans-serif">مفيش فرع بالاسم ده. جرّب اسم تاني أو اسأل على الخط الساخن 16455.</div>'; return; }
+  rows.forEach((b) => {
+    const r = document.createElement("div"); r.className = "brrow" + (CO.branch === b.s ? " on" : "");
+    const bits = []; if (b.a && b.a !== b.n) bits.push(b.a); if (b.d) bits.push(b.d);
+    r.innerHTML = '<div class="bri"><b>' + b.n + '</b><span dir="auto">' + bits.join(" — ") + '</span></div>';
+    const btn = document.createElement("button"); btn.className = "brpick"; btn.type = "button";
+    btn.textContent = CO.branch === b.s ? "مختار" : "اختار";
+    btn.onclick = () => { CO.branch = b.s; saveCO(); coB.value = b.s; brRender(); };
+    r.appendChild(btn); brList.appendChild(r);
+  });
+}
+if (brq) { brq.addEventListener("input", brRender); brRender(); }
