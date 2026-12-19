@@ -6,11 +6,11 @@ const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const SHEET = "a/hf_20261116_132032_30242d8c-5062-4d60-8a3d-238f0a2ff788.webp";
 const SW = 2688, SH = 1520;
 const FL = [
-  { name: "وجبة بازوكا ٩قطع", bzk: 29, pr: 719, box: [98, 145, 403, 849], col: "#FFEA0B", bit: 1, ing: "٩ قطع فرايد تشيكن من غير أجنحة، بطاطس عائلية، ٤ كول سلو وسط، لتر مشروب، ٤ خبز." },
-  { name: "بوكس فلاش السعادة", bzk: 225, pr: 280, box: [620, 145, 402, 849], col: "#F49F10", bit: 0, ing: "٢ ساندوتش سنجل تشيكن أو برجر، ٢ فرايز. يكفي فردين." },
-  { name: "بازوكا جولدن سنايبر بوكس", bzk: 39, pr: 265, box: [1137, 145, 402, 849], col: "#EAD70C", bit: 2, ing: "٣ قطع فرايد تشيكن من غير أجنحة، باكيت فرايز، كول سلو وسط، مشروب، خبز." },
-  { name: "كومبو دبل", bzk: 128, pr: 250, box: [1661, 145, 402, 849], col: "#FDDC0A", bit: 3, ing: "ساندوتش دبل تشيكن أو بيف، فرايز وسط، مشروب." },
-  { name: "دويتو ٢ (٦ قطع)", bzk: 136, pr: 340, box: [2184, 145, 403, 849], col: "#FAC600", bit: 4, ing: "٦ قطع دجاج، ٢ خبز، ٢ كول سلو." },
+  { name: "وجبة بازوكا ٩قطع", bzk: 29, pr: 719, box: [98, 145, 403, 849], col: "#FECD00", bit: 1, ing: "٩ قطع فرايد تشيكن من غير أجنحة، بطاطس عائلية، ٤ كول سلو وسط، لتر مشروب، ٤ خبز." },
+  { name: "بوكس فلاش السعادة", bzk: 225, pr: 280, box: [620, 145, 402, 849], col: "#FECD00", bit: 0, ing: "٢ ساندوتش سنجل تشيكن أو برجر، ٢ فرايز. يكفي فردين." },
+  { name: "بازوكا جولدن سنايبر بوكس", bzk: 39, pr: 265, box: [1137, 145, 402, 849], col: "#FECD00", bit: 2, ing: "٣ قطع فرايد تشيكن من غير أجنحة، باكيت فرايز، كول سلو وسط، مشروب، خبز." },
+  { name: "كومبو دبل", bzk: 128, pr: 250, box: [1661, 145, 402, 849], col: "#FECD00", bit: 3, ing: "ساندوتش دبل تشيكن أو بيف، فرايز وسط، مشروب." },
+  { name: "دويتو ٢ (٦ قطع)", bzk: 136, pr: 340, box: [2184, 145, 403, 849], col: "#FECD00", bit: 4, ing: "٦ قطع دجاج، ٢ خبز، ٢ كول سلو." },
 ];
 /* ---------- shop config: the one place to change the order number ---------- */
 const SHOP = {
@@ -192,13 +192,13 @@ function makeTextures(img, f, fi) {
   const sh = c.createLinearGradient(0, 0, W, 0);
   [[0, "rgba(0,0,0,.10)"], [.28, "rgba(255,255,255,.14)"], [.5, "rgba(255,255,255,0)"], [.8, "rgba(0,0,0,.04)"], [1, "rgba(0,0,0,.14)"]].forEach(([o, cl]) => sh.addColorStop(o, cl));
   c.fillStyle = sh; c.fillRect(0, H * .075, W, H * .85);
-  const ink = mixHex(f.col, "#1c1a1f", .78);
+  const ink = mixHex(f.col, "#510120", .78);
   c.fillStyle = ink; c.textAlign = "center"; c.textBaseline = "alphabetic";
   c.font = `${W * .085}px "Archivo Black"`; c.fillText("بازوكا", W / 2, H * .15);
   c.font = `500 ${W * .042}px "DM Mono"`; c.fillText(`${f.name.toUpperCase()} · 50 G`, W / 2, H * .185);
   const rr = (x0, y0, w0, h0, r) => { c.beginPath(); c.roundRect(x0, y0, w0, h0, r); c.fill(); };
   c.fillStyle = "rgba(255,255,255,.92)"; rr(W * .15, H * .215, W * .7, H * .36, W * .03);
-  c.fillStyle = "#1c1a1f"; c.textAlign = "left";
+  c.fillStyle = "#510120"; c.textAlign = "left";
   const L = W * .19, R = W * .81;
   c.font = `${W * .058}px "Archivo Black"`; c.fillText("NUTRITION", L, H * .255);
   c.font = `400 ${W * .032}px "DM Mono"`; c.fillText("Serving size 1 bar (50 g)", L, H * .278);
@@ -216,7 +216,7 @@ function makeTextures(img, f, fi) {
   for (const wd of words) { const t = line ? line + " " + wd : wd; if (c.measureText(t).width > W * .7) { c.fillText(line, W / 2, ly); line = wd; ly += H * .022; } else line = t; }
   c.fillText(line, W / 2, ly);
   c.fillStyle = "#fff"; rr(W * .3, H * .735, W * .4, H * .11, W * .02);
-  c.fillStyle = "#1c1a1f"; let bx = W * .33, seed = fi * 97 + 13;
+  c.fillStyle = "#510120"; let bx = W * .33, seed = fi * 97 + 13;
   const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
   while (bx < W * .67) { const bw = 1 + Math.floor(rnd() * 3) * W * .006; c.fillRect(bx, H * .748, bw, H * .068); bx += bw + W * (.004 + rnd() * .008); }
   c.font = `400 ${W * .026}px "DM Mono"`; c.fillText(`0 81${fi}42 31${fi}7 ${fi}`, W / 2, H * .834);
@@ -453,7 +453,7 @@ const cards = FL.map((f, i) => {
     const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
     cardState[i].tx = x; cardState[i].ty = y; c.classList.add("tilt");
     c.style.setProperty("--mx", ((x + .5) * 100).toFixed(1) + "%"); c.style.setProperty("--my", ((y + .5) * 100).toFixed(1) + "%");
-    c.style.transform = `translateY(-8px) rotateX(${-y * 12}deg) rotateY(${x * 12}deg)${c.dataset.down ? " scale(.97)" : ""}`; c.style.boxShadow = (c.classList.contains("live") ? "0 0 0 2px #FFEA0B," : "") + "0 24px 40px -18px rgba(40,30,20,.35)";
+    c.style.transform = `translateY(-8px) rotateX(${-y * 12}deg) rotateY(${x * 12}deg)${c.dataset.down ? " scale(.97)" : ""}`; c.style.boxShadow = (c.classList.contains("live") ? "0 0 0 2px #FECD00," : "") + "0 24px 40px -18px rgba(40,30,20,.35)";
   });
   c.addEventListener("pointerleave", () => { cardState[i].tx = cardState[i].ty = 0; c.classList.remove("tilt"); c.style.transform = c.style.boxShadow = ""; delete c.dataset.down; });
   c.addEventListener("pointerdown", () => { c.dataset.down = 1; c.style.scale = ".97"; });
@@ -710,36 +710,36 @@ function saveBag() { try { localStorage.setItem(K_BAG, JSON.stringify(BAG.map((x
 const bagCSS = document.createElement("style");
 bagCSS.textContent = `
 #bagbd{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:120}
-#bagp{position:fixed;left:0;right:0;bottom:0;z-index:121;background:#FFFCF0;color:#111;border-radius:22px 22px 0 0;
+#bagp{position:fixed;left:0;right:0;bottom:0;z-index:121;background:#FFF6F6;color:#2A0110;border-radius:22px 22px 0 0;
  max-height:76svh;display:flex;flex-direction:column;transform:translateY(101%);transition:transform .42s cubic-bezier(.22,1,.36,1);
  box-shadow:0 -18px 60px rgba(0,0,0,.28);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
 body.bagopen #bagbd{opacity:1;pointer-events:auto}
 body.bagopen #bagp{transform:translateY(0)}
 .bagh{display:flex;align-items:center;gap:10px;padding:18px 20px 12px;border-bottom:1px solid rgba(17,17,17,.1)}
 .bagh b{font:700 20px/1 "IBM Plex Sans Arabic",sans-serif}
-.bagh span{background:#111;color:#FFEA0B;border-radius:999px;font:700 12px/1 "IBM Plex Sans Arabic",sans-serif;padding:5px 9px}
+.bagh span{background:#2A0110;color:#FECD00;border-radius:999px;font:700 12px/1 "IBM Plex Sans Arabic",sans-serif;padding:5px 9px}
 .bagx{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(17,17,17,.25);background:transparent;
- color:#111;font-size:15px;display:grid;place-items:center;cursor:pointer}
+ color:#2A0110;font-size:15px;display:grid;place-items:center;cursor:pointer}
 .bagl{padding:8px 20px;overflow-y:auto;flex:1}
 .bagr{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid rgba(17,17,17,.08)}
 .bagr img{width:54px;height:54px;object-fit:contain;background:#fff;border-radius:12px;flex:none}
 .bagnm{font:600 14.5px/1.3 "IBM Plex Sans Arabic",sans-serif;flex:1}
 .bagq{display:flex;align-items:center;gap:8px}
-.bagq button{width:30px;height:30px;border-radius:50%;border:0;background:#111;color:#FFEA0B;font-size:16px;line-height:1;cursor:pointer}
+.bagq button{width:30px;height:30px;border-radius:50%;border:0;background:#2A0110;color:#FECD00;font-size:16px;line-height:1;cursor:pointer}
 .bagq b{font:700 14px/1 "IBM Plex Sans Arabic",sans-serif;min-width:14px;text-align:center}
 .bagrm{border:0;background:transparent;color:#8a8a8a;font-size:12px;cursor:pointer;text-decoration:underline;padding:0 2px}
-.card .sp{position:absolute;inset:0;border-radius:inherit;pointer-events:none;transform:translateZ(3px);opacity:0;transition:opacity .4s;background:radial-gradient(46% 42% at var(--mx,50%) var(--my,32%),rgba(255,240,150,.16),rgba(255,234,11,.05) 45%,transparent 72%)}
+.card .sp{position:absolute;inset:0;border-radius:inherit;pointer-events:none;transform:translateZ(3px);opacity:0;transition:opacity .4s;background:radial-gradient(46% 42% at var(--mx,50%) var(--my,32%),rgba(255,240,150,.16),rgba(254,205,0,.05) 45%,transparent 72%)}
 .card.tilt .sp{opacity:1}
 .card .prc{position:absolute;left:0;right:0;top:calc(100 * var(--w));text-align:center;
- font:700 calc(17 * var(--w))/1 "IBM Plex Sans Arabic",sans-serif;color:#FFEA0B;opacity:.95;pointer-events:none}
+ font:700 calc(17 * var(--w))/1 "IBM Plex Sans Arabic",sans-serif;color:#FECD00;opacity:.95;pointer-events:none}
 @media (max-width:819px){.card .prc{top:88px;font-size:14px}}
 .bagpr{display:block;font:500 12px/1.3 "IBM Plex Sans Arabic",sans-serif;color:#6b6b6b;margin-top:3px}
-.bagtot{display:flex;justify-content:space-between;align-items:baseline;font:700 16px/1.2 "IBM Plex Sans Arabic",sans-serif;color:#111}
+.bagtot{display:flex;justify-content:space-between;align-items:baseline;font:700 16px/1.2 "IBM Plex Sans Arabic",sans-serif;color:#2A0110}
 .bagtot span{font-size:12.5px;font-weight:400;color:#6b6b6b}
 .bagempty{padding:34px 4px;text-align:center;color:#7a7a7a;font:400 14px/1.5 "IBM Plex Sans Arabic",sans-serif}
 .bagf{padding:14px 20px calc(18px + env(safe-area-inset-bottom));border-top:1px solid rgba(17,17,17,.1);display:flex;flex-direction:column;gap:10px}
 .bagt{font:400 12.5px/1.4 "IBM Plex Sans Arabic",sans-serif;color:#6b6b6b;text-align:center}
-.bagw{display:block;text-align:center;background:#111;color:#FFEA0B;border-radius:999px;padding:16px;text-decoration:none;
+.bagw{display:block;text-align:center;background:#2A0110;color:#FECD00;border-radius:999px;padding:16px;text-decoration:none;
  font:700 15px/1 "IBM Plex Sans Arabic",sans-serif;transition:transform .2s cubic-bezier(.22,1,.36,1)}
 .bagw:active{transform:scale(.975)}
 `;
@@ -808,31 +808,31 @@ function saveCO() { try { localStorage.setItem(K_CO, JSON.stringify(CO)); } catc
 const coCSS = document.createElement("style");
 coCSS.textContent = `
 #cobd{position:fixed;inset:0;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:140}
-#cop{position:fixed;left:0;right:0;bottom:0;z-index:141;background:#FFFCF0;color:#111;border-radius:22px 22px 0 0;
+#cop{position:fixed;left:0;right:0;bottom:0;z-index:141;background:#FFF6F6;color:#2A0110;border-radius:22px 22px 0 0;
  max-height:92svh;display:flex;flex-direction:column;transform:translateY(101%);transition:transform .42s cubic-bezier(.22,1,.36,1);
  box-shadow:0 -18px 60px rgba(0,0,0,.28);font-family:"IBM Plex Sans Arabic",system-ui,sans-serif}
 body.coopen #cobd{opacity:1;pointer-events:auto}
 body.coopen #cop{transform:translateY(0)}
 .coh{display:flex;align-items:center;padding:18px 20px 12px;border-bottom:1px solid rgba(17,17,17,.1)}
 .coh b{font:700 20px/1 "IBM Plex Sans Arabic",sans-serif}
-.cox{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(17,17,17,.25);background:transparent;color:#111;font-size:15px;cursor:pointer}
+.cox{margin-inline-start:auto;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(17,17,17,.25);background:transparent;color:#2A0110;font-size:15px;cursor:pointer}
 .cob{padding:14px 20px 4px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:12px}
 .col{display:flex;flex-direction:column;gap:6px;font:600 13px/1 "IBM Plex Sans Arabic",sans-serif;color:#333}
 .col input,.col select,.col textarea{border:1.5px solid rgba(17,17,17,.18);background:#fff;border-radius:12px;padding:12px 14px;
- font:500 15px/1.35 "IBM Plex Sans Arabic",sans-serif;color:#111;width:100%;box-sizing:border-box}
+ font:500 15px/1.35 "IBM Plex Sans Arabic",sans-serif;color:#2A0110;width:100%;box-sizing:border-box}
 .col textarea{resize:vertical}
-.col input:focus,.col select:focus,.col textarea:focus{outline:none;border-color:#111}
+.col input:focus,.col select:focus,.col textarea:focus{outline:none;border-color:#2A0110}
 .comode{display:flex;gap:8px}
-.comode button{flex:1;border:1.5px solid rgba(17,17,17,.18);background:#fff;color:#111;border-radius:12px;padding:12px 8px;
+.comode button{flex:1;border:1.5px solid rgba(17,17,17,.18);background:#fff;color:#2A0110;border-radius:12px;padding:12px 8px;
  font:600 13.5px/1 "IBM Plex Sans Arabic",sans-serif;cursor:pointer;min-height:44px}
-.comode button.on{background:#111;color:#FFEA0B;border-color:#111}
+.comode button.on{background:#2A0110;color:#FECD00;border-color:#2A0110}
 .cosum{border-top:1px dashed rgba(17,17,17,.2);padding-top:12px;font:400 13.5px/1.6 "IBM Plex Sans Arabic",sans-serif;color:#333}
-.cosum b{font-weight:700;color:#111}
+.cosum b{font-weight:700;color:#2A0110}
 .cosum .sline{display:flex;justify-content:space-between;gap:10px}
-.cosum .stot{display:flex;justify-content:space-between;font:700 16px/1.4 "IBM Plex Sans Arabic",sans-serif;margin-top:8px;color:#111}
+.cosum .stot{display:flex;justify-content:space-between;font:700 16px/1.4 "IBM Plex Sans Arabic",sans-serif;margin-top:8px;color:#2A0110}
 .coerr{color:#b3261e;font:600 12.5px/1.5 "IBM Plex Sans Arabic",sans-serif;min-height:18px}
 .cof{padding:12px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(17,17,17,.1)}
-.cobtn{width:100%;border:0;border-radius:999px;background:#111;color:#FFEA0B;padding:17px;font:700 16px/1 "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
+.cobtn{width:100%;border:0;border-radius:999px;background:#2A0110;color:#FECD00;padding:17px;font:700 16px/1 "IBM Plex Sans Arabic",sans-serif;cursor:pointer}
 .cobtn:disabled{opacity:.45}
 `;
 document.head.appendChild(coCSS);
