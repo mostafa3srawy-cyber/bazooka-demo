@@ -789,6 +789,7 @@ function addItem(o) {
 function bagAdd(i, n = 1) { const f = FL[i]; if (f) addItem({ n: f.name, p: f.pr, s: "", img: REALIMG[i], q: n }); }
 bagRender();
 basket.addEventListener("click", (e) => { e.preventDefault(); bagOpen(!document.body.classList.contains("bagopen")); });
+if (location.search.indexOf("bag=1") > -1) setTimeout(() => bagOpen(true), 500);
 document.getElementById("bagX").onclick = () => bagOpen(false);
 document.getElementById("bagbd").onclick = () => bagOpen(false);
 addEventListener("keydown", (e) => { if (e.key === "Escape") bagOpen(false); });

@@ -125,17 +125,20 @@ html.splashing #skip{display:none!important}
 .line>span{display:block;transform:translateY(105%);transition:transform 1s var(--ease)}
 .line+.line>span{transition-delay:.08s}
 .shown .line>span{transform:none}
-#shop h2{font-size:calc(94 * var(--w));line-height:1.12}#range h2{line-height:1.16}
-.shop-cap{position:absolute;left:calc(1128 * var(--w));top:calc(132 * var(--w));font:400 calc(15.5 * var(--w))/1.55 "IBM Plex Sans Arabic",sans-serif;letter-spacing:0;opacity:0;translate:0 24px;transition:opacity 1s var(--ease),translate 1s var(--ease)}
+#shop h2{font-size:calc(96 * var(--w));line-height:1.16}#range h2{line-height:1.16}
+.line{padding-bottom:.08em}
+.shop-cap{position:static;max-width:620px;margin:calc(18 * var(--w)) 0 0;font:400 calc(15.5 * var(--w))/1.55 "IBM Plex Sans Arabic",sans-serif;letter-spacing:0;opacity:0;translate:0 24px;transition:opacity 1s var(--ease),translate 1s var(--ease)}
 .shown .shop-cap,.shop-cap.shown{opacity:1;translate:0 0}
 .cards{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(18 * var(--w));margin-top:calc(24 * var(--w));perspective:1200px}
-.card{position:relative;height:calc(390 * var(--w));border-radius:calc(22 * var(--w));transform-style:preserve-3d;transition:transform .5s var(--ease),box-shadow .5s,opacity .8s var(--ease),translate .8s var(--ease);opacity:0;translate:0 30px;cursor:pointer}
+.card{position:relative;height:calc(320 * var(--w));border-radius:calc(20 * var(--w));overflow:hidden;background:radial-gradient(130% 100% at 50% 10%,#2c2823 0%,#16130f 54%,#0a0908 100%);box-shadow:0 calc(24 * var(--w)) calc(44 * var(--w)) calc(-26 * var(--w)) rgba(0,0,0,.55);transform-style:preserve-3d;transition:transform .5s var(--ease),box-shadow .5s,opacity .8s var(--ease),translate .8s var(--ease);opacity:0;translate:0 30px;cursor:pointer}
 .card.vis{opacity:1;translate:0 0}
 .card.tilt{transition:transform .15s,box-shadow .15s,opacity .8s,translate .8s}
-.card{background:#141210}
-.card.live{box-shadow:0 0 0 2px #FFEA0B,0 26px 44px -26px rgba(0,0,0,.6)}
+.card::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(72% 46% at 50% 96%,rgba(255,234,11,.10),transparent 72%);pointer-events:none}
+.card::before{content:"";position:absolute;left:50%;bottom:calc(40 * var(--w));width:calc(104 * var(--w));height:calc(20 * var(--w));transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.8),rgba(0,0,0,0) 76%);filter:blur(calc(5 * var(--w)));pointer-events:none}
+.card.live{box-shadow:0 0 0 2px #FFEA0B,0 calc(28 * var(--w)) calc(48 * var(--w)) calc(-24 * var(--w)) rgba(0,0,0,.72)}
 .card .nm{position:absolute;left:0;right:0;top:calc(26 * var(--w));text-align:center;font-size:calc(30.5 * var(--w));color:#FFFCF0;line-height:.95}
-.card .pk{position:absolute;left:50%;top:calc(104 * var(--w));width:calc(121 * var(--w));height:calc(255 * var(--w));margin-left:calc(-60.5 * var(--w));transform:translateZ(30px);filter:drop-shadow(0 calc(8 * var(--w)) calc(12 * var(--w)) rgba(40,20,30,.3))}
+.card .pk{position:absolute;left:50%;top:calc(62 * var(--w));width:calc(152 * var(--w));height:calc(214 * var(--w));margin-left:calc(-76 * var(--w));transform:translateZ(64px);filter:drop-shadow(0 calc(16 * var(--w)) calc(20 * var(--w)) rgba(0,0,0,.62));animation:pkfloat 7s ease-in-out infinite}
+@keyframes pkfloat{0%,100%{translate:0 0}50%{translate:0 calc(-7 * var(--w))}}
 .gl .card.live .pk{visibility:hidden}
 .card .add{position:absolute;right:calc(16 * var(--w));bottom:calc(15 * var(--w));width:max(34px,calc(44 * var(--w)));height:max(34px,calc(44 * var(--w)));border-radius:50%;background:#FFEA0B;box-shadow:0 6px 16px rgba(0,0,0,.35);color:#111;display:grid;place-items:center;transform:translateZ(40px);transition:scale .25s var(--ease)}
 .card .add:hover{scale:1.1}
@@ -174,7 +177,7 @@ html.splashing #skip{display:none!important}
 @media (max-width:819px){
  nav{height:64px;padding:0 16px}
  .pill{position:fixed;left:50%;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(255,255,255,.55)}
- .pill a{padding:0 13px;height:40px;display:flex;align-items:center;font-size:13.5px}
+ .pill a{padding:0 12px;height:40px;display:flex;align-items:center;font-size:14px}
  .pill{padding:4px}
  nav .chip{min-height:38px}
  .dibs{min-height:38px;display:inline-flex;align-items:center}
@@ -258,7 +261,7 @@ nav.dark .mark img{filter:none}
 .mnwrap{max-width:1120px;margin:0 auto}
 .mnh{font-family:Alexandria,sans-serif;font-weight:900;font-size:calc(58 * var(--w));line-height:1.1;margin:0 0 8px}
 .mncap{font:400 calc(15 * var(--w))/1.55 "IBM Plex Sans Arabic",sans-serif;color:#555;margin:0 0 14px}
-.mnopen{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;border-radius:18px;background:#111;color:#FFEA0B;padding:18px 20px;cursor:pointer;font:700 16.5px/1.3 "IBM Plex Sans Arabic",sans-serif;margin-top:6px;text-align:start;min-height:58px}
+.mnopen{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;border:0;border-radius:18px;background:#111;color:#FFEA0B;padding:18px 20px;cursor:pointer;font:700 16.5px/1.3 "IBM Plex Sans Arabic",sans-serif;margin-top:6px;text-align:start;min-height:58px;text-decoration:none}
 .mnopen b{font:600 12px/1.3 "IBM Plex Sans Arabic",sans-serif;color:#FFFCF0;opacity:.72;white-space:nowrap}
 #mnSheet{display:none}
 body.mnopen #mnSheet{display:block}
@@ -271,7 +274,7 @@ body.mnopen #mnSheet{display:block}
 .mnsec>h3{font-family:Alexandria,sans-serif;font-weight:900;font-size:calc(34 * var(--w));line-height:1.15;margin:0 0 10px}
 .mnlist{display:grid;gap:8px}
 @media(min-width:900px){.mnlist{grid-template-columns:1fr 1fr}}
-.mnrow{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0;gap:5px 12px;border:1.5px solid rgba(17,17,17,.12);border-radius:14px;padding:12px 14px;background:#fff}
+.mnrow{display:grid;grid-template-columns:minmax(0,1fr) auto;min-width:0;gap:5px 12px;border:1.5px solid rgba(17,17,17,.12);border-radius:16px;padding:12px 14px;background:#fff;box-shadow:0 10px 22px -20px rgba(17,17,17,.5)}
 .mnnm{font:700 calc(15.5 * var(--w))/1.35 "IBM Plex Sans Arabic",sans-serif;min-width:0}
 .mnpr{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#111}
 .mnpr b{font:700 calc(14 * var(--w))/1.35 "IBM Plex Sans Arabic",sans-serif}
@@ -303,7 +306,7 @@ body.mnopen #mnSheet{display:block}
 .brsearch input:focus{outline:none;border-color:#111}
 .brlist{margin-top:16px;display:grid;gap:10px;max-height:min(58vh,520px);overflow-y:auto;padding-inline-end:4px}
 @media(min-width:900px){.brlist{grid-template-columns:1fr 1fr}}
-.brrow{display:flex;align-items:center;gap:12px;border:1.5px solid rgba(17,17,17,.14);border-radius:14px;padding:12px 14px;background:#fff}
+.brrow{display:flex;align-items:center;gap:12px;border:1.5px solid rgba(17,17,17,.14);border-radius:16px;padding:12px 14px;background:#fff;box-shadow:0 10px 22px -20px rgba(17,17,17,.5)}
 .brrow .bri{flex:1;min-width:0}
 .brrow b{display:block;font:700 max(14px,calc(15 * var(--w)))/1.3 "IBM Plex Sans Arabic",sans-serif}
 .brrow span{display:block;font:400 max(12px,calc(12.5 * var(--w)))/1.45 "IBM Plex Sans Arabic",sans-serif;color:#666;margin-top:3px;overflow-wrap:anywhere}
@@ -395,8 +398,7 @@ body.mnopen #mnSheet{display:block}
  <div class="mnwrap">
   <h2 class="mnh">المنيو</h2>
   <p class="mncap">١٢٨ صنف في ٩ أقسام، بأسعار المنيو الرسمي. افتح المنيو، اختار القسم والحجم، ودوس +.</p>
-  <div class="mnchips" id="mnChips"></div>
-  <div class="mnbody" id="mnBody"></div>
+  <a class="mnopen" id="mnOpen" href="menu.html?v=228"><span>افتح المنيو الكامل</span><b>١٢٨ صنف · ٩ أقسام</b></a>
  </div>
 </section>
 
@@ -416,8 +418,7 @@ body.mnopen #mnSheet{display:block}
  </div>
  <div class="storm" id="storm"></div>
 </div>
-<script src="menu-data.js?v=227"></script>
-<script type="module" src="app.js?v=227"></script>
+<script type="module" src="app.js?v=228"></script>
 
 <section id="branches" aria-label="فروع بازوكا">
  <div class="brwrap">
