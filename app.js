@@ -446,12 +446,13 @@ const SPLIT = ["بازوكا<br>٩ قطع", "فلاش<br>السعادة", "جو�
 const cardState = FL.map(() => ({ tx: 0, ty: 0, poke: -1e9 }));
 const cards = FL.map((f, i) => {
   const c = document.createElement("div"); c.className = "card" + (i === shownFl ? " live" : "");
-  c.innerHTML = `<div class="nm disp">${SPLIT[i]}</div><div class="prc">${f.pr} ج.م</div><i class="pk"></i><button class="add" aria-label="ضيف ${f.name} للسلة"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>`;
+  c.innerHTML = `<div class="nm disp">${SPLIT[i]}</div><div class="prc">${f.pr} ج.م</div><i class="sp"></i><i class="pk"></i><button class="add" aria-label="ضيف ${f.name} للسلة"><svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg></button>`;
   const pk = $(".pk", c); spr(pk, f.box, 4);
   c.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
     cardState[i].tx = x; cardState[i].ty = y; c.classList.add("tilt");
+    c.style.setProperty("--mx", ((x + .5) * 100).toFixed(1) + "%"); c.style.setProperty("--my", ((y + .5) * 100).toFixed(1) + "%");
     c.style.transform = `translateY(-8px) rotateX(${-y * 12}deg) rotateY(${x * 12}deg)${c.dataset.down ? " scale(.97)" : ""}`; c.style.boxShadow = "0 24px 40px -18px rgba(40,30,20,.35)";
   });
   c.addEventListener("pointerleave", () => { cardState[i].tx = cardState[i].ty = 0; c.classList.remove("tilt"); c.style.transform = c.style.boxShadow = ""; delete c.dataset.down; });
@@ -727,9 +728,11 @@ body.bagopen #bagp{transform:translateY(0)}
 .bagq button{width:30px;height:30px;border-radius:50%;border:0;background:#111;color:#FFEA0B;font-size:16px;line-height:1;cursor:pointer}
 .bagq b{font:700 14px/1 "IBM Plex Sans Arabic",sans-serif;min-width:14px;text-align:center}
 .bagrm{border:0;background:transparent;color:#8a8a8a;font-size:12px;cursor:pointer;text-decoration:underline;padding:0 2px}
-.card .prc{position:absolute;left:0;right:0;top:calc(92 * var(--w));text-align:center;
- font:700 calc(15 * var(--w))/1 "IBM Plex Sans Arabic",sans-serif;color:#FFEA0B;opacity:.95;pointer-events:none}
-@media (max-width:819px){.card .prc{top:84px;font-size:13px}}
+.card .sp{position:absolute;inset:0;border-radius:inherit;pointer-events:none;transform:translateZ(3px);opacity:0;transition:opacity .4s;background:radial-gradient(46% 42% at var(--mx,50%) var(--my,32%),rgba(255,240,150,.16),rgba(255,234,11,.05) 45%,transparent 72%)}
+.card.tilt .sp{opacity:1}
+.card .prc{position:absolute;left:0;right:0;top:calc(100 * var(--w));text-align:center;
+ font:700 calc(17 * var(--w))/1 "IBM Plex Sans Arabic",sans-serif;color:#FFEA0B;opacity:.95;pointer-events:none}
+@media (max-width:819px){.card .prc{top:88px;font-size:14px}}
 .bagpr{display:block;font:500 12px/1.3 "IBM Plex Sans Arabic",sans-serif;color:#6b6b6b;margin-top:3px}
 .bagtot{display:flex;justify-content:space-between;align-items:baseline;font:700 16px/1.2 "IBM Plex Sans Arabic",sans-serif;color:#111}
 .bagtot span{font-size:12.5px;font-weight:400;color:#6b6b6b}
