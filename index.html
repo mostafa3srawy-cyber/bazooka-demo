@@ -28,7 +28,7 @@ a{color:inherit;text-decoration:none}
 /* nav */
 nav{position:fixed;left:0;right:0;top:0;z-index:50;height:calc(94 * var(--n));padding:0 calc(37 * var(--n)) 0 calc(42 * var(--n));display:flex;align-items:center;justify-content:space-between;color:var(--powder);transform:translateY(-110%);transition:color .4s}
 nav.in{transform:none;transition:transform .9s cubic-bezier(.22,.9,.24,1),color .4s}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:calc(15.5 * var(--n));letter-spacing:.06em;min-width:0}
+.brand{display:flex;align-items:center;gap:10px;color:var(--powder);font-weight:800;font-size:calc(15.5 * var(--n));letter-spacing:.06em;min-width:0}
 .mark{width:calc(36 * var(--n));height:calc(36 * var(--n));min-width:28px;min-height:28px;flex:none}
 .mark circle{fill:var(--ink);transition:fill .4s}.mark path{fill:var(--cream);transition:fill .4s}
 .pill{position:absolute;left:50%;transform:translateX(-50%);display:flex;padding:calc(5 * var(--n));border:1.5px solid #fff;border-radius:99px;background:rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transition:border-color .4s,background .4s}
@@ -44,11 +44,11 @@ nav.in{transform:none;transition:transform .9s cubic-bezier(.22,.9,.24,1),color 
 #badge{position:absolute;top:-7px;right:-7px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#FECD00;color:#2A0110;font:500 10.5px/18px "DM Mono",monospace;text-align:center;transform:scale(0)}
 nav.dark #badge{background:#FECD00;color:#2A0110}
 .dibs{height:calc(37 * var(--n));min-height:30px;padding:0 calc(18 * var(--n));border-radius:99px;background:#2A0110;color:#FECD00;font-size:max(12px,calc(14.5 * var(--n)));font-weight:600;display:flex;align-items:center;white-space:nowrap;transition:background .4s,color .4s}
-nav.dark{color:var(--cream)}
+nav.dark{color:var(--powder)}
 nav.dark .mark circle{fill:var(--cream)}nav.dark .mark path{fill:var(--ink)}
 nav.dark .dibs{background:#FECD00;color:#2A0110}
 nav.dark .pill{border-color:rgba(240,232,224,.4)}
-nav.dark .pill .hl{background:var(--cream)}nav.dark .pill a.on{color:var(--ink)}
+nav.dark .pill .hl{background:var(--powder)}nav.dark .pill a.on{color:var(--ink)}
 
 /* intro */
 #splash{position:fixed;inset:0;z-index:2147483000;isolation:isolate;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
@@ -418,7 +418,7 @@ body.mnopen #mnSheet{display:block}
  </div>
  <div class="storm" id="storm"></div>
 </div>
-<script type="module" src="app.js?v=240"></script>
+<script type="module" src="app.js?v=241"></script>
 
 <section id="branches" aria-label="فروع بازوكا">
  <div class="brwrap">
