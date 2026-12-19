@@ -341,12 +341,12 @@ nav.dark .mark img{filter:none}
  var cap=setTimeout(end,5200),watch;
  V.addEventListener('playing',function(){started=true;S.classList.add('playing');clearTimeout(watch);});
  V.addEventListener('ended',function(){S.classList.add('fading');setTimeout(end,380);});
- V.addEventListener('error',function(){end();});
- V.addEventListener('stalled',function(){if(!started)end();});
+ V.addEventListener('error',function(){setTimeout(end,900);});
+ V.addEventListener('stalled',function(){if(!started)setTimeout(end,900);});
  K.addEventListener('click',function(){try{V.pause();}catch(e){}end();});
  // fail-safe: if the clip is not actually playing shortly after the poster is up, open the site
  watch=setTimeout(function(){if(!started)end();},1600);
- try{var pr=V.play();if(pr&&pr.catch)pr.catch(function(){if(!started)end();});}catch(e){if(!started)end();}
+ try{var pr=V.play();if(pr&&pr.catch)pr.catch(function(){if(!started)setTimeout(end,900);});}catch(e){if(!started)setTimeout(end,900);}
 })();
 </script>
 <canvas id="gl"></canvas>
@@ -407,8 +407,8 @@ nav.dark .mark img{filter:none}
  </div>
  <div class="storm" id="storm"></div>
 </div>
-<script src="menu-data.js?v=223"></script>
-<script type="module" src="app.js?v=223"></script>
+<script src="menu-data.js?v=224"></script>
+<script type="module" src="app.js?v=224"></script>
 
 <section id="branches" aria-label="فروع بازوكا">
  <div class="brwrap">
