@@ -453,7 +453,7 @@ const cards = FL.map((f, i) => {
     const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
     cardState[i].tx = x; cardState[i].ty = y; c.classList.add("tilt");
     c.style.setProperty("--mx", ((x + .5) * 100).toFixed(1) + "%"); c.style.setProperty("--my", ((y + .5) * 100).toFixed(1) + "%");
-    c.style.transform = `translateY(-8px) rotateX(${-y * 12}deg) rotateY(${x * 12}deg)${c.dataset.down ? " scale(.97)" : ""}`; c.style.boxShadow = "0 24px 40px -18px rgba(40,30,20,.35)";
+    c.style.transform = `translateY(-8px) rotateX(${-y * 12}deg) rotateY(${x * 12}deg)${c.dataset.down ? " scale(.97)" : ""}`; c.style.boxShadow = (c.classList.contains("live") ? "0 0 0 2px #FFEA0B," : "") + "0 24px 40px -18px rgba(40,30,20,.35)";
   });
   c.addEventListener("pointerleave", () => { cardState[i].tx = cardState[i].ty = 0; c.classList.remove("tilt"); c.style.transform = c.style.boxShadow = ""; delete c.dataset.down; });
   c.addEventListener("pointerdown", () => { c.dataset.down = 1; c.style.scale = ".97"; });
