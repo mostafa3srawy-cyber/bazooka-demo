@@ -700,10 +700,10 @@ setTimeout(() => {
 
 /* ---------- bag drawer ---------- */
 const BAG = [];
-const K_BAG = "bzk_bag_v1", K_CO = "bzk_co_v1";
-try { const raw = localStorage.getItem(K_BAG); if (raw) { JSON.parse(raw).forEach((x) => { if (FL[x.i] && x.q > 0) BAG.push({ i: x.i, q: Math.min(99, x.q | 0) }); }); } } catch (e) {}
+const K_BAG = "bzk_bag_v2", K_CO = "bzk_co_v1";
+try { const raw = localStorage.getItem(K_BAG); if (raw) { JSON.parse(raw).forEach((x) => { if (x && x.n && x.q > 0) BAG.push({ n: String(x.n), p: +x.p || 0, s: String(x.s || ""), img: String(x.img || ""), q: Math.min(99, x.q | 0) }); }); } } catch (e) {}
 cartN = BAG.reduce((a, x) => a + x.q, 0); badge.textContent = cartN;
-function saveBag() { try { localStorage.setItem(K_BAG, JSON.stringify(BAG.map((x) => ({ i: x.i, q: x.q })))); } catch (e) {} }
+function saveBag() { try { localStorage.setItem(K_BAG, JSON.stringify(BAG.map((x) => ({ n: x.n, p: x.p, s: x.s, img: x.img, q: x.q })))); } catch (e) {} }
 const bagCSS = document.createElement("style");
 bagCSS.textContent = `
 #bagbd{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:120}
@@ -748,9 +748,10 @@ bagWrap.innerHTML = '<div id="bagbd"></div><div id="bagp" role="dialog" aria-mod
 document.body.appendChild(bagWrap);
 const bagL = document.getElementById("bagL"), bagN = document.getElementById("bagN"), bagW = document.getElementById("bagW");
 function bagCount() { return BAG.reduce((a, x) => a + x.q, 0); }
-function bagTotal() { return BAG.reduce((a, x) => a + FL[x.i].pr * x.q, 0); }
+function bagTotal() { return BAG.reduce((a, x) => a + x.p * x.q, 0); }
+function itemLabel(x) { return x.s ? x.n + " (" + x.s + ")" : x.n; }
 function bagOrder() {
-  const lines = BAG.map((x) => "• " + FL[x.i].name + " (BZK-" + String(FL[x.i].bzk).padStart(3, "0") + ") ×" + x.q + " = " + (FL[x.i].pr * x.q) + " ج.م").join("\n");
+  const lines = BAG.map((x) => "• " + itemLabel(x) + " ×" + x.q + " = " + (x.p * x.q) + " ج.م").join("\n");
   return "طلب من موقع بازوكا:\n" + lines + "\n\nالإجمالي: " + bagTotal() + " ج.م (بيتأكد مع الفرع).";
 }
 function bagRender() {
@@ -761,9 +762,9 @@ function bagRender() {
   if (!BAG.length) { bagL.innerHTML = '<div class="bagempty">السلة فاضية. دوس + على أي كومبو.</div>'; }
   BAG.forEach((it, n) => {
     const r = document.createElement("div"); r.className = "bagr";
-    const im = document.createElement("img"); im.src = REALIMG[it.i]; im.alt = FL[it.i].name;
-    const nm = document.createElement("div"); nm.className = "bagnm"; nm.textContent = FL[it.i].name;
-    const up = document.createElement("span"); up.className = "bagpr"; up.textContent = FL[it.i].pr + " ج.م × " + it.q + " = " + (FL[it.i].pr * it.q) + " ج.م"; nm.append(up);
+    const im = document.createElement("img"); im.src = it.img || REALIMG[0]; im.alt = it.n;
+    const nm = document.createElement("div"); nm.className = "bagnm"; nm.textContent = itemLabel(it);
+    const up = document.createElement("span"); up.className = "bagpr"; up.textContent = it.p + " ج.م × " + it.q + " = " + (it.p * it.q) + " ج.م"; nm.append(up);
     const q = document.createElement("div"); q.className = "bagq";
     const mi = document.createElement("button"); mi.textContent = "−"; mi.setAttribute("aria-label", "أقل");
     const qb = document.createElement("b"); qb.textContent = it.q;
@@ -777,7 +778,13 @@ function bagRender() {
   bagW.href = "#"; saveBag(); bumpBadge();
 }
 function bagOpen(on) { document.body.classList.toggle("bagopen", on); }
-function bagAdd(i, n = 1) { const f = BAG.find((x) => x.i === i); if (f) f.q += n; else BAG.push({ i, q: n }); bagRender(); }
+function addItem(o) {
+  const q = Math.min(99, o.q || 1), key = o.n + "|" + (o.s || "");
+  const f = BAG.find((x) => x.n + "|" + x.s === key);
+  if (f) f.q = Math.min(99, f.q + q); else BAG.push({ n: o.n, p: +o.p || 0, s: o.s || "", img: o.img || "", q });
+  bagRender();
+}
+function bagAdd(i, n = 1) { const f = FL[i]; if (f) addItem({ n: f.name, p: f.pr, s: "", img: REALIMG[i], q: n }); }
 bagRender();
 basket.addEventListener("click", (e) => { e.preventDefault(); bagOpen(!document.body.classList.contains("bagopen")); });
 document.getElementById("bagX").onclick = () => bagOpen(false);
@@ -851,7 +858,7 @@ document.querySelectorAll(".comode button").forEach((b) => b.addEventListener("c
 function coSummary() {
   if (!BAG.length) { coSum.innerHTML = '<span style="color:#7a7a7a">السلة فاضية.</span>'; coSend.disabled = true; return; }
   coSend.disabled = false;
-  const lines = BAG.map((x) => '<div class="sline"><span>' + FL[x.i].name + ' ×' + x.q + '</span><b>' + (FL[x.i].pr * x.q) + ' ج.م</b></div>').join("");
+  const lines = BAG.map((x) => '<div class="sline"><span>' + itemLabel(x) + ' ×' + x.q + '</span><b>' + (x.p * x.q) + ' ج.م</b></div>').join("");
   coSum.innerHTML = lines + '<div class="stot"><span>الإجمالي</span><b>' + bagTotal() + ' ج.م</b></div>'
     + (CO.mode === "delivery" ? '<div class="sline" style="color:#7a7a7a;margin-top:6px"><span>رسوم التوصيل</span><span>بتتأكد مع الفرع</span></div>' : "");
 }
@@ -861,7 +868,7 @@ function coOpen(on) {
 }
 function coMessage() {
   const b = BRANCHES.find((x) => x.s === CO.branch);
-  const lines = BAG.map((x) => "• " + FL[x.i].name + " ×" + x.q + " = " + (FL[x.i].pr * x.q) + " ج.م").join("\n");
+  const lines = BAG.map((x) => "• " + itemLabel(x) + " ×" + x.q + " = " + (x.p * x.q) + " ج.م").join("\n");
   let t = "طلب من موقع بازوكا\n";
   t += "الفرع: " + (b ? b.n + " — " + (b.d || b.a) : "غير محدد") + "\n";
   t += "الاستلام: " + (CO.mode === "pickup" ? "استلام من الفرع" : "توصيل") + "\n";
@@ -897,6 +904,62 @@ document.getElementById("coX").onclick = () => coOpen(false);
 document.getElementById("cobd").onclick = () => coOpen(false);
 bagW.addEventListener("click", (e) => { e.preventDefault(); bagOpen(false); coOpen(true); });
 $$(".card .add").forEach((a) => a.addEventListener("click", () => { if (document.body.classList.contains("coopen")) coSummary(); }));
+
+/* ---------- full menu (128 items, 9 sections) ---------- */
+const mnChips = document.getElementById("mnChips"), mnBody = document.getElementById("mnBody");
+if (mnChips && mnBody && window.MENU) {
+  const ARN = (n) => Number(n).toLocaleString("ar-EG");
+  const secEls = [];
+  window.MENU.forEach((sec, si) => {
+    const wrap = document.createElement("div"); wrap.className = "mnsec"; wrap.id = "mns" + si;
+    const h = document.createElement("h3"); h.textContent = sec.t; wrap.appendChild(h);
+    const list = document.createElement("div"); list.className = "mnlist";
+    sec.items.forEach((it) => {
+      const row = document.createElement("div"); row.className = "mnrow";
+      const nm = document.createElement("div"); nm.className = "mnnm"; nm.textContent = it.n;
+      const pc = document.createElement("div"); pc.className = "mnpr";
+      const pv = document.createElement("b");
+      const add = document.createElement("button"); add.className = "mnadd"; add.type = "button"; add.textContent = "+";
+      add.setAttribute("aria-label", "ضيف " + it.n + " للسلة");
+      pc.append(pv, add);
+      let chosen = Math.max(0, it.sz.findIndex((x) => x.p != null));
+      const priceText = () => { const z = it.sz[chosen]; pv.textContent = (!z || z.p == null) ? "السعر في الفرع" : ARN(z.p) + " ج.م"; add.disabled = !z || z.p == null; };
+      add.onclick = () => {
+        const z = it.sz[chosen]; if (!z || z.p == null) return;
+        addItem({ n: it.n, p: z.p, s: z.l || "", img: "", q: 1 });
+        add.animate([{ transform: "scale(1)" }, { transform: "scale(.82)" }, { transform: "scale(1)" }], { duration: 240 });
+      };
+      row.append(nm, pc);
+      if (it.d) { const ds = document.createElement("div"); ds.className = "mnds"; ds.textContent = it.d; row.append(ds); }
+      if (it.sz.length > 1) {
+        const sz = document.createElement("div"); sz.className = "mnsz";
+        it.sz.forEach((z, k) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = k === chosen ? "on" : "";
+          b.textContent = (z.l || "عادي") + (z.p != null ? " · " + ARN(z.p) : "");
+          b.onclick = () => { chosen = k; sz.querySelectorAll("button").forEach((x, j) => x.classList.toggle("on", j === k)); priceText(); };
+          sz.appendChild(b);
+        });
+        row.append(sz);
+      }
+      priceText();
+      list.appendChild(row);
+    });
+    wrap.appendChild(list); mnBody.appendChild(wrap); secEls.push(wrap);
+  });
+  const chips = window.MENU.map((sec, si) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "mnchip" + (si === 0 ? " on" : "");
+    b.textContent = sec.t;
+    b.onclick = () => { setChip(si); scrollTo(0, secEls[si].getBoundingClientRect().top + scrollY - 92); };
+    mnChips.appendChild(b); return b;
+  });
+  let chipOn = 0;
+  function setChip(i) { if (i === chipOn) return; chipOn = i; chips.forEach((c, j) => c.classList.toggle("on", j === i)); chips[i].scrollIntoView({ block: "nearest", inline: "center" }); }
+  addEventListener("scroll", () => {
+    let a = 0;
+    secEls.forEach((el, i) => { if (el.getBoundingClientRect().top <= 160) a = i; });
+    setChip(a);
+  }, { passive: true });
+}
 
 /* ---------- branches block ---------- */
 const brList = document.getElementById("brList"), brq = document.getElementById("brq");

@@ -54,7 +54,9 @@ nav.dark .pill .hl{background:var(--cream)}nav.dark .pill a.on{color:var(--ink)}
 #splash{position:fixed;inset:0;z-index:2147483000;isolation:isolate;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #splash.out{opacity:0;transition:opacity .5s ease}
 #splash.hide{display:none}
-#splash img,#splash video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
+.spp{position:absolute;inset:0;background:#000 url(splash/bazooka-splash-poster-vertical.jpg) center/cover no-repeat}
+@media (orientation:landscape){.spp{background-image:url(splash/bazooka-splash-poster-horizontal.jpg)}}
+#splash video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 #splash video{opacity:0;transition:opacity .3s ease}
 #splash.playing video{opacity:1}
 #splash.fading video{opacity:0;transition:opacity .38s ease}
@@ -170,7 +172,10 @@ html.splashing #skip{display:none!important}
 @media (max-width:819px){
  nav{height:64px;padding:0 16px}
  .pill{position:fixed;left:50%;top:auto;bottom:calc(14px + env(safe-area-inset-bottom));background:rgba(255,255,255,.55)}
- .pill a{padding:0 14px;height:34px;display:flex;align-items:center;font-size:14px}
+ .pill a{padding:0 13px;height:40px;display:flex;align-items:center;font-size:13.5px}
+ .pill{padding:4px}
+ nav .chip{min-height:38px}
+ .dibs{min-height:38px;display:inline-flex;align-items:center}
  .pill .hl{top:5px;bottom:5px}
  .chip.off{display:none}
  .brand{font-size:15px}
@@ -245,6 +250,41 @@ nav.dark .mark img{filter:none}
 #stamp .lockdisc{background:#111;border-radius:calc(26 * var(--u));padding:calc(22 * var(--u)) calc(26 * var(--u));display:flex;align-items:center}
 
 
+/* full menu */
+#menu{background:var(--cream);color:#111;padding:calc(72 * var(--w)) calc(39 * var(--w)) calc(96 * var(--w));position:relative;z-index:6;scroll-margin-top:80px}
+.mnwrap{max-width:1120px;margin:0 auto}
+.mnh{font-family:Alexandria,sans-serif;font-weight:900;font-size:calc(58 * var(--w));line-height:1.1;margin:0 0 8px}
+.mncap{font:400 calc(15 * var(--w))/1.55 "IBM Plex Sans Arabic",sans-serif;color:#555;margin:0 0 14px}
+.mnchips{display:flex;gap:8px;overflow-x:auto;padding:6px 0 12px;scrollbar-width:none;position:sticky;top:calc(94 * var(--n));z-index:8;background:var(--cream)}
+.mnchips::-webkit-scrollbar{display:none}
+.mnchip{flex:none;border:1.5px solid rgba(17,17,17,.18);background:#fff;color:#111;border-radius:999px;padding:9px 14px;font:600 13px/1.2 "IBM Plex Sans Arabic",sans-serif;cursor:pointer;white-space:nowrap;min-height:38px}
+.mnchip.on{background:#111;color:#FFEA0B;border-color:#111}
+.mnsec{margin-top:24px}
+.mnsec>h3{font-family:Alexandria,sans-serif;font-weight:900;font-size:calc(34 * var(--w));line-height:1.15;margin:0 0 10px}
+.mnlist{display:grid;gap:8px}
+@media(min-width:900px){.mnlist{grid-template-columns:1fr 1fr}}
+.mnrow{display:grid;grid-template-columns:1fr auto;gap:5px 12px;border:1.5px solid rgba(17,17,17,.12);border-radius:14px;padding:12px 14px;background:#fff}
+.mnnm{font:700 calc(15.5 * var(--w))/1.35 "IBM Plex Sans Arabic",sans-serif;min-width:0}
+.mnpr{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#111}
+.mnpr b{font:700 calc(14 * var(--w))/1.35 "IBM Plex Sans Arabic",sans-serif}
+.mnds{grid-column:1/-1;font:400 calc(12.5 * var(--w))/1.55 "IBM Plex Sans Arabic",sans-serif;color:#666}
+.mnsz{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:2px}
+.mnsz button{border:1.5px solid rgba(17,17,17,.18);background:#fff;color:#111;border-radius:999px;padding:7px 11px;font:600 calc(12.5 * var(--w))/1.2 "IBM Plex Sans Arabic",sans-serif;cursor:pointer;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.mnsz button.on{background:#111;color:#FFEA0B;border-color:#111}
+.mnsz .mnadd,.mnpr .mnadd{border:0;background:#111;color:#FFEA0B;border-radius:999px;width:38px;height:38px;min-width:38px;font:700 18px/1 "IBM Plex Sans Arabic",sans-serif;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.mnsz .mnadd:disabled,.mnpr .mnadd:disabled{opacity:.35;cursor:default}
+@media (max-width:819px){
+ #menu{padding:86px 20px 70px}
+ .mnh{font-size:42px}
+ .mncap{font-size:14px;margin-bottom:12px}
+ .mnnm{font-size:15.5px}
+ .mnpr b{font-size:14px}
+ .mnpr{font-size:14px}
+ .mnds{font-size:12.5px}
+ .mnsz button{font-size:12.5px}
+ .mnsec>h3{font-size:30px}
+ .mnchips{top:64px}
+}
 #branches{background:#FFFCF0;color:#111;padding:calc(56 * var(--w)) 0 calc(44 * var(--w));position:relative;z-index:6;scroll-margin-top:86px}
 .brwrap{max-width:980px;margin:0 auto;padding:0 calc(20 * var(--w))}
 .brh{font-family:Alexandria,sans-serif;font-weight:900;font-size:calc(52 * var(--w));line-height:1.1;margin:0 0 6px}
@@ -261,7 +301,7 @@ nav.dark .mark img{filter:none}
 .brpick{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;border:0;border-radius:999px;background:#111;color:#FFEA0B;font:700 13px/1.5 "IBM Plex Sans Arabic",sans-serif;padding:9px 16px;cursor:pointer;min-height:40px;min-width:76px;text-align:center}
 .brrow.on{border-color:#111;box-shadow:0 0 0 2px #FFEA0B inset}
 .brrow.on .brpick{background:#FFEA0B;color:#111}
-.brnote{margin-top:16px;font:400 max(12px,calc(12.5 * var(--w)))/1.6 "IBM Plex Sans Arabic",sans-serif;color:#666}
+.brnote{margin:0 0 14px;font:400 max(12px,calc(12.5 * var(--w)))/1.6 "IBM Plex Sans Arabic",sans-serif;color:#666}
 .brnote a{color:#111}
 #foot .ftel{color:#FFEA0B;text-decoration:none;font-weight:700}
 @media (max-width:819px){
@@ -275,37 +315,38 @@ nav.dark .mark img{filter:none}
  .brrow b{font-size:15.5px;line-height:1.35}
  .brrow span{font-size:12.5px;line-height:1.5;margin-top:4px}
  .brpick{font-size:13.5px;padding:10px 16px;min-height:44px;min-width:80px}
- .brnote{font-size:12.5px;margin-top:14px}
+ .brnote{font-size:12.5px;margin:0 0 12px}
 }
 </style>
 </head>
 <body class="locked">
 <div id="splash">
- <img id="splashPoster" alt="" decoding="async">
- <video id="splashVid" playsinline muted preload="auto" aria-hidden="true"></video>
+ <div class="spp" id="splashPoster" aria-hidden="true"></div>
+ <video id="splashVid" playsinline webkit-playsinline muted preload="auto" disableremoteplayback disablepictureinpicture aria-hidden="true"></video>
  <button id="splashSkip" type="button">تخطي</button>
 </div>
 <script>
 (function(){
  var S=document.getElementById('splash'),V=document.getElementById('splashVid'),P=document.getElementById('splashPoster'),K=document.getElementById('splashSkip');
- var KEY='bzk_splash_seen',done=false;
- function end(){if(done)return;done=true;clearTimeout(cap);document.documentElement.classList.remove('splashing');S.classList.add('out');try{document.dispatchEvent(new Event('splash:done'));}catch(e){}setTimeout(function(){S.classList.add('hide');},520);}
+ var KEY='bzk_splash_seen',done=false,started=false;
+ function end(){if(done)return;done=true;clearTimeout(cap);clearTimeout(watch);document.documentElement.classList.remove('splashing');S.classList.add('out');try{document.dispatchEvent(new Event('splash:done'));}catch(e){}setTimeout(function(){S.classList.add('hide');},520);}
  try{if(sessionStorage.getItem(KEY)==='1'){S.classList.add('hide');return;}}catch(e){}
  document.documentElement.classList.add('splashing');
  var base='splash/bazooka-splash-',portrait=window.innerHeight>=window.innerWidth;
- P.src=base+(portrait?'poster-vertical.jpg':'poster-horizontal.jpg');
+ P.style.backgroundImage="url("+base+(portrait?'poster-vertical.jpg':'poster-horizontal.jpg')+")";
  V.src=base+(portrait?'vertical.mp4':'horizontal.mp4');
  try{sessionStorage.setItem(KEY,'1');}catch(e){}
  var rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(rm){K.style.display='none';setTimeout(end,900);return;}
- var cap=setTimeout(end,6000),started=false;
- V.addEventListener('playing',function(){started=true;S.classList.add('playing');});
+ if(rm){K.style.display='none';setTimeout(end,700);return;}
+ var cap=setTimeout(end,5200),watch;
+ V.addEventListener('playing',function(){started=true;S.classList.add('playing');clearTimeout(watch);});
  V.addEventListener('ended',function(){S.classList.add('fading');setTimeout(end,380);});
- V.addEventListener('error',function(){setTimeout(end,350);});
- P.addEventListener('error',function(){if(!started)end();});
+ V.addEventListener('error',function(){end();});
+ V.addEventListener('stalled',function(){if(!started)end();});
  K.addEventListener('click',function(){try{V.pause();}catch(e){}end();});
- setTimeout(function(){if(!started)end();},2500);
- try{var pr=V.play();if(pr&&pr.catch)pr.catch(function(){setTimeout(end,350);});}catch(e){setTimeout(end,350);}
+ // fail-safe: if the clip is not actually playing shortly after the poster is up, open the site
+ watch=setTimeout(function(){if(!started)end();},1600);
+ try{var pr=V.play();if(pr&&pr.catch)pr.catch(function(){if(!started)end();});}catch(e){if(!started)end();}
 })();
 </script>
 <canvas id="gl"></canvas>
@@ -341,6 +382,15 @@ nav.dark .mark img{filter:none}
  <div class="cards" id="cards"></div>
 </section>
 
+<section id="menu" aria-label="المنيو الكامل">
+ <div class="mnwrap">
+  <h2 class="mnh">المنيو</h2>
+  <p class="mncap">١٢٨ صنف في ٩ أقسام، بأسعار المنيو الرسمي. اختار القسم، دوس على الحجم، وبعدين +.</p>
+  <div class="mnchips" id="mnChips"></div>
+  <div id="mnBody"></div>
+ </div>
+</section>
+
 <section id="range" aria-label="اعمل بوكسك">
  <h2 class="disp lines" id="rangeHead"><span class="line"><span>اعمل بوكسك</span></span><span class="line"><span><i class="three" style="font-style:normal">٣</i> كومبوهات</span></span><span class="line"><span>ووفّر ١٠٪</span></span></h2>
  <div class="glow" id="glow"></div>
@@ -357,15 +407,16 @@ nav.dark .mark img{filter:none}
  </div>
  <div class="storm" id="storm"></div>
 </div>
-<script type="module" src="app.js?v=221"></script>
+<script src="menu-data.js?v=223"></script>
+<script type="module" src="app.js?v=223"></script>
 
 <section id="branches" aria-label="فروع بازوكا">
  <div class="brwrap">
   <h2 class="brh">فروعنا</h2>
   <p class="brcap">٦٥ فرع. اختار فرعك، والطلب بيتبعت للفرع اللي تختاره.</p>
+  <div class="brnote">مواعيد العمل ورسوم التوصيل والحد الأدنى بيتأكدوا مع الفرع على واتساب. الخط الساخن <a href="tel:16455" dir="ltr">16455</a>.</div>
   <div class="brsearch"><input id="brq" type="search" placeholder="دور على فرعك — مثلاً المعادي أو سموحة" aria-label="ابحث عن فرع"></div>
   <div class="brlist" id="brList"></div>
-  <div class="brnote">مواعيد العمل ورسوم التوصيل والحد الأدنى بيتأكدوا مع الفرع على واتساب. الخط الساخن <a href="tel:16455" dir="ltr">16455</a>.</div>
  </div>
 </section>
 <footer id="foot">
