@@ -582,32 +582,22 @@ function render(now) {
 }
 function mix(a, b, t) { const o = {}; for (const k of ["x", "y", "h", "rz", "ry", "rx", "z", "op", "shadow"]) o[k] = lerp(a[k] ?? 0, b[k] ?? 0, t); return o; }
 
-/* ---------- intro + boot ---------- */
-const intro = $("#intro"), vid = $("#introVid");
+/* ---------- boot (no template intro: the splash is the only opening) ---------- */
 let entered = false;
 function enterHero() {
   if (entered) return; entered = true;
-  intro.classList.add("gone"); document.body.classList.remove("locked"); vid.pause();
-  nav.classList.add("in"); $("#rings").classList.add("in");
-  [["#play", 500], ["#count", 620], ["#auto", 740]].forEach(([s, d]) => { const e = $(s); if (RM) e.style.opacity = 1; else e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: d, fill: "forwards" }); });
+  document.body.classList.remove("locked");
+  nav.classList.add("in"); $("#rings")?.classList.add("in");
+  [["#play", 500], ["#count", 620], ["#auto", 740]].forEach(([s, d]) => { const e = $(s); if (!e) return; if (RM) e.style.opacity = 1; else e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: d, fill: "forwards" }); });
   startBits();
   lastInteract = performance.now();
   if (RM) { pos = 1; target = 1; }
   else { pos = -2.6; target = 1; tw = { from: -2.6, to: 1, t0: performance.now(), d: 1700, ease: entry, fired: true }; }
 }
-let logoShown = false;
-function showLogo() { if (logoShown || entered) return; logoShown = true; vid.pause(); intro.classList.add("logo"); setTimeout(enterHero, 380 + 650); }
-$("#skip").onclick = enterHero;
-function startIntro() {
-  if (RM) { enterHero(); return; }
-  const play = () => { try { vid.currentTime = .55; } catch (e) { /* ignore */ } vid.play().catch(() => showLogo()); };
-  if (vid.readyState >= 3) play(); else vid.addEventListener("canplay", play, { once: true });
-  vid.addEventListener("timeupdate", () => { if (vid.currentTime >= 4.6) showLogo(); });
-  vid.addEventListener("ended", showLogo); vid.addEventListener("error", showLogo);
-  setTimeout(() => { if (vid.paused || vid.currentTime < .6) showLogo(); }, 3500);
-  setTimeout(enterHero, 9000);
-}
-startIntro();
+document.addEventListener("splash:done", enterHero);
+const splashEl = document.getElementById("splash");
+if (!splashEl || splashEl.classList.contains("hide")) enterHero();
+setTimeout(() => { if (!entered) enterHero(); }, 9000);
 
 buildTitle(FL[shownFl].name);
 addEventListener("resize", resize);
