@@ -198,15 +198,15 @@ html.splashing #skip{display:none!important}
  .in-icons{left:0;right:0;top:auto;bottom:118px;display:flex;justify-content:center;gap:8px}
  .in-icons button{width:52px;height:52px}
  .in-cap{left:0;right:0;top:auto;bottom:80px;text-align:center;font-size:11.5px}
- #shop{padding:90px 20px 60px}
- #shop h2{font-size:clamp(32px,12.2vw,62px);line-height:1.16}#range h2{font-size:clamp(32px,11vw,50px);line-height:1.18}
+ #shop{padding:64px 20px calc(96px + env(safe-area-inset-bottom))}
+ #shop h2{font-size:clamp(26px,9.4vw,46px);line-height:1.14}#range h2{font-size:clamp(32px,11vw,50px);line-height:1.18}
  .shop-cap{position:static;font-size:13.5px;margin-top:16px}
- .cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:24px -20px 0;padding:0 20px 20px;scrollbar-width:none}
+ .cards{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:18px -20px 0;padding:0 20px calc(82px + env(safe-area-inset-bottom));scrollbar-width:none}
  .cards::-webkit-scrollbar{display:none}
  .card{flex:none;width:70vw;max-width:310px;height:min(118vw,470px);border-radius:18px;scroll-snap-align:center}
  .card .nm{font-size:31px;top:24px}
  .card .pk{width:34%;height:60%;top:26%;left:33%;margin-left:0}
- .card .add{width:48px;height:48px;right:14px;bottom:14px}
+ .card .add{width:48px;height:48px;right:14px;bottom:16px}
  #range{padding:100px 20px 120px}
  #range h2{font-size:44px}
  .three{width:46px;height:44px;border-radius:10px}
@@ -418,7 +418,7 @@ body.mnopen #mnSheet{display:block}
  </div>
  <div class="storm" id="storm"></div>
 </div>
-<script type="module" src="app.js?v=231"></script>
+<script type="module" src="app.js?v=232"></script>
 
 <section id="branches" aria-label="فروع بازوكا">
  <div class="brwrap">
