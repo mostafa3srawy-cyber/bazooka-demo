@@ -57,6 +57,7 @@ nav.dark .pill .hl{background:var(--cream)}nav.dark .pill a.on{color:var(--ink)}
 #splash img,#splash video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
 #splash video{opacity:0;transition:opacity .3s ease}
 #splash.playing video{opacity:1}
+#splash.fading video{opacity:0;transition:opacity .38s ease}
 #splashSkip{position:absolute;top:calc(16px + env(safe-area-inset-top));left:16px;z-index:2;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:9px 18px;font:600 14px/1 'Cairo',system-ui,sans-serif;letter-spacing:0;cursor:pointer}
 html.splashing,html.splashing body{overflow:hidden;height:100%}
 html.splashing body>*:not(#splash){visibility:hidden}
@@ -266,7 +267,7 @@ nav.dark .mark img{filter:none}
  if(rm){K.style.display='none';setTimeout(end,900);return;}
  var cap=setTimeout(end,6000),started=false;
  V.addEventListener('playing',function(){started=true;S.classList.add('playing');});
- V.addEventListener('ended',function(){setTimeout(end,450);});
+ V.addEventListener('ended',function(){S.classList.add('fading');setTimeout(end,380);});
  V.addEventListener('error',function(){setTimeout(end,350);});
  P.addEventListener('error',function(){if(!started)end();});
  K.addEventListener('click',function(){try{V.pause();}catch(e){}end();});
@@ -328,7 +329,7 @@ nav.dark .mark img{filter:none}
  </div>
  <div class="storm" id="storm"></div>
 </div>
-<script type="module" src="app.js?v=216"></script>
+<script type="module" src="app.js?v=217"></script>
 
 <footer id="foot">
  <div class="fwrap">
