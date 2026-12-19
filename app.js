@@ -12,7 +12,7 @@ const FL = [
   { name: "كومبو دبل", bzk: 128, pr: 250, box: [1661, 145, 402, 849], col: "#FDDC0A", bit: 3, ing: "ساندوتش دبل تشيكن أو بيف، فرايز وسط، مشروب." },
   { name: "دويتو ٢ (٦ قطع)", bzk: 136, pr: 340, box: [2184, 145, 403, 849], col: "#FAC600", bit: 4, ing: "٦ قطع دجاج، ٢ خبز، ٢ كول سلو." },
 ];
-const REALIMG = ["img/c1.webp?v=212","img/c2.webp?v=212","img/c3.webp?v=212","img/c4.webp?v=212","img/c5.webp?v=212"];
+const REALIMG = ["hd/p1.webp?v=214","hd/p2.webp?v=214","hd/p3.webp?v=214","hd/p4.webp?v=214","hd/p5.webp?v=214"];
 const BITS = [[650, 1090, 340, 305], [110, 1125, 280, 255], [1175, 1110, 320, 285], [1680, 1085, 380, 305], [2280, 1095, 250, 295]];
 const BH = (849 + 8) / (403 + 8);
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -30,11 +30,11 @@ const mod = (n, m) => ((n % m) + m) % m;
 
 /* ---------- CSS sprite crops ---------- */
 const REAL = {
-  "98,145,403,849": "img/c1.webp?v=212",
-  "620,145,402,849": "img/c2.webp?v=212",
-  "1137,145,402,849": "img/c3.webp?v=212",
-  "1661,145,402,849": "img/c4.webp?v=212",
-  "2184,145,403,849": "img/c5.webp?v=212"
+  "98,145,403,849": "hd/p1.webp?v=214",
+  "620,145,402,849": "hd/p2.webp?v=214",
+  "1137,145,402,849": "hd/p3.webp?v=214",
+  "1661,145,402,849": "hd/p4.webp?v=214",
+  "2184,145,403,849": "hd/p5.webp?v=214"
 };
 function spr(el, [x, y, w, h], pad = 0) {
   const real = REAL[[x, y, w, h].join(",")];
