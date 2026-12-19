@@ -475,13 +475,15 @@ function pokeScale(i, now) {
 let cartN = 0;
 const badge = $("#badge"), basket = $("#basket");
 function bumpBadge() {
-  badge.textContent = cartN;
-  if (RM) { badge.style.transform = "scale(1)"; return; }
+  const n = (typeof bagCount === "function" && typeof BAG !== "undefined") ? bagCount() : cartN;
+  const changed = n !== cartN;
+  cartN = n; badge.textContent = cartN;
+  if (RM || !changed) { badge.style.transform = "scale(1)"; return; }
   badge.animate([{ transform: badge.style.transform || "scale(0)" }, { transform: "scale(1.5)" }, { transform: "scale(1)" }], { duration: 350, fill: "forwards" });
   badge.style.transform = "scale(1)";
 }
 function flyToCart(srcs, items) {
-  if (RM) { cartN += items; bumpBadge(); return; }
+  if (RM) { bumpBadge(); return; }
   const br = basket.getBoundingClientRect(), bx = br.left + br.width / 2, by = br.top + br.height / 2;
   let left = srcs.length;
   srcs.forEach((s, i) => {
@@ -493,7 +495,7 @@ function flyToCart(srcs, items) {
     f.animate([{ transform: "translate(0,0) scale(1) rotate(0)", opacity: 1 }, { transform: `translate(${dx * .4}px,${dy * .4 - lift}px) scale(${.45 + k}) rotate(-10deg)`, opacity: 1, offset: .45 }, { transform: `translate(${dx}px,${dy}px) scale(${k}) rotate(-18deg)`, opacity: .15 }],
       { duration: 900, delay: i * 120, easing: "cubic-bezier(.5,0,.2,1)", fill: "both" }).finished.then(() => {
       f.remove(); basket.animate([{ scale: 1 }, { scale: 1.18 }, { scale: 1 }], { duration: 320 });
-      if (--left === 0) { cartN += items; bumpBadge(); }
+      if (--left === 0) { bumpBadge(); }
     });
   });
 }
@@ -772,7 +774,7 @@ function bagRender() {
     const rm = document.createElement("button"); rm.className = "bagrm"; rm.textContent = "شيل"; rm.onclick = () => { BAG.splice(n, 1); bagRender(); };
     r.append(im, nm, q, rm); bagL.appendChild(r);
   });
-  bagW.href = "#"; saveBag();
+  bagW.href = "#"; saveBag(); bumpBadge();
 }
 function bagOpen(on) { document.body.classList.toggle("bagopen", on); }
 function bagAdd(i, n = 1) { const f = BAG.find((x) => x.i === i); if (f) f.q += n; else BAG.push({ i, q: n }); bagRender(); }
